@@ -1,0 +1,363 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-17T11:50:11+00:00",
+  "title": "Design System: BEROEPS2 · GitHub Flow",
+  "extensions": {
+    "colorMeta": {
+      "accent": {
+        "role": "primary",
+        "displayName": "GLR-groen",
+        "canonical": "#3f6b00",
+        "oklch": "oklch(47.7% 0.132 132.0)",
+        "tonalRamp": [
+          "#001100",
+          "#0f2e00",
+          "#284e00",
+          "#446f0e",
+          "#689045",
+          "#8eb271",
+          "#b6d59e",
+          "#def9cb"
+        ]
+      },
+      "glr-lime": {
+        "role": "primary",
+        "displayName": "GLR-limoen",
+        "canonical": "#8fe507",
+        "oklch": "oklch(83.4% 0.229 131.6)",
+        "tonalRamp": [
+          "#031000",
+          "#132d00",
+          "#294e00",
+          "#417100",
+          "#5a9600",
+          "#74bd00",
+          "#8fe50b",
+          "#bcff6f"
+        ]
+      },
+      "ok": {
+        "role": "status",
+        "displayName": "Op koers",
+        "canonical": "#12794a",
+        "oklch": "oklch(50.9% 0.116 156.9)",
+        "tonalRamp": [
+          "#001301",
+          "#003012",
+          "#00512b",
+          "#0c7446",
+          "#469569",
+          "#74b68e",
+          "#a1d9b6",
+          "#cefcde"
+        ]
+      },
+      "warn": {
+        "role": "status",
+        "displayName": "Gesprekspunt",
+        "canonical": "#8f5a00",
+        "oklch": "oklch(51.4% 0.111 70.3)",
+        "tonalRamp": [
+          "#1c0300",
+          "#3d1b00",
+          "#613700",
+          "#885400",
+          "#a87739",
+          "#c89c68",
+          "#e8c295",
+          "#ffe8c4"
+        ]
+      },
+      "bad": {
+        "role": "status",
+        "displayName": "Bijsturen",
+        "canonical": "#b42323",
+        "oklch": "oklch(50.1% 0.181 26.8)",
+        "tonalRamp": [
+          "#2c0000",
+          "#550000",
+          "#820008",
+          "#b02121",
+          "#d1544b",
+          "#ef8075",
+          "#ffaba0",
+          "#ffd7cd"
+        ]
+      },
+      "purple": {
+        "role": "tertiary",
+        "displayName": "Samengevoegd / koppeling",
+        "canonical": "#6e3fc3",
+        "oklch": "oklch(49.8% 0.194 294.6)",
+        "tonalRamp": [
+          "#140038",
+          "#2e0062",
+          "#4c2090",
+          "#6d3ec1",
+          "#8b68dd",
+          "#ac90f8",
+          "#ceb9ff",
+          "#f2e2ff"
+        ]
+      },
+      "focus": {
+        "role": "utility",
+        "displayName": "Focus",
+        "canonical": "#0b63c5",
+        "oklch": "oklch(51.1% 0.171 256.3)",
+        "tonalRamp": [
+          "#000236",
+          "#001f60",
+          "#003d8d",
+          "#055ebd",
+          "#3e82dc",
+          "#6ca7f7",
+          "#99ccff",
+          "#c7f2ff"
+        ]
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "Inkt",
+        "canonical": "#141b27",
+        "oklch": "oklch(22.1% 0.026 261.0)",
+        "tonalRamp": [
+          "#060b15",
+          "#1e2531",
+          "#3c424e",
+          "#5b626c",
+          "#7d838c",
+          "#a1a5ad",
+          "#c6c9cf",
+          "#eceff2"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "board-display": {
+        "displayName": "Board display",
+        "purpose": "Titel van de digibordweergave."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Modaltitels en lege-staat-koppen."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Teamnaam op de kaart en merknaam in de topbar."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Standaardtekst."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "KPI-labels, toolbarmeta en hulptekst."
+      },
+      "table-head": {
+        "displayName": "Table head",
+        "purpose": "Kolomkoppen in hoofdletters."
+      },
+      "metric": {
+        "displayName": "Metric",
+        "purpose": "KPI-waarden in Fira Code met tabulaire cijfers."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Handles, repo-namen, SHA's en selects."
+      }
+    },
+    "shadows": [
+      {
+        "name": "ambient",
+        "value": "0 1px 2px rgba(20,27,39,.06), 0 6px 18px -10px rgba(20,27,39,.18)",
+        "purpose": "Kaarten, KPI-tegels, lesronde-paneel, toasts, inlogvenster (--shadow)."
+      },
+      {
+        "name": "modal",
+        "value": "0 30px 80px -20px rgba(20,27,39,.35)",
+        "purpose": "Modals boven een overlay van rgba(20,27,39,.45) met 3px blur."
+      },
+      {
+        "name": "goal-done-ring",
+        "value": "0 0 0 3px #8fe507",
+        "purpose": "Ring om een behaald digiborddoel."
+      },
+      {
+        "name": "focus-ring",
+        "value": "outline: 2px solid #0b63c5; outline-offset: 2px",
+        "purpose": "Zichtbare toetsenbordfocus op alles."
+      }
+    ],
+    "motion": [
+      {
+        "name": "hover",
+        "value": ".15s ease",
+        "purpose": "Achtergrond-, rand- en kleurovergangen bij hover."
+      },
+      {
+        "name": "rise-card",
+        "value": "rise .3s ease both (translateY 6px → 0, opacity 0 → 1)",
+        "purpose": "Teamkaarten komen binnen."
+      },
+      {
+        "name": "rise-modal",
+        "value": "rise .2s ease both",
+        "purpose": "Modals komen binnen."
+      },
+      {
+        "name": "spin",
+        "value": "spin .8s linear infinite",
+        "purpose": "Verversicoon en laadindicator tijdens sync."
+      },
+      {
+        "name": "board-progress",
+        "value": "width .6s ease",
+        "purpose": "Voortgangsbalken op het digibord."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "prefers-reduced-motion: reduce → .001ms",
+        "purpose": "Alle animaties en transities vrijwel uit."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "md",
+        "value": "900px"
+      },
+      {
+        "name": "sm",
+        "value": "640px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Knop",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Standaardknop voor secundaire acties in topbar, toolbar en modals.",
+      "html": "<button class=\"ds-btn\"><svg class=\"ds-i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M21 12a9 9 0 1 1-2.64-6.36\"/><path d=\"M21 3v6h-6\"/></svg>Ververs alles</button>",
+      "css": ":host{--bg:#f3f5f8;--bg-raised:#fff;--surface:#fff;--surface-2:#f0f3f7;--border:#dde3ec;--border-strong:#c3ccd9;--text:#141b27;--text-muted:#4a586c;--text-faint:#66748a;--accent:#3f6b00;--accent-ink:#fff;--accent-soft:rgba(63,107,0,.09);--ok:#12794a;--ok-soft:rgba(18,121,74,.10);--warn:#8f5a00;--warn-soft:rgba(176,112,0,.12);--bad:#b42323;--bad-soft:rgba(180,35,35,.09);--purple:#6e3fc3;--purple-soft:rgba(110,63,195,.11);--focus:#0b63c5;--glr-lime:#8fe507;--board-text:#0b111b;--board-track:#e3e8ef;--shadow:0 1px 2px rgba(20,27,39,.06),0 6px 18px -10px rgba(20,27,39,.18);--radius:10px;--font:'Fira Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--mono:'Fira Code',ui-monospace,SFMono-Regular,Menlo,monospace;font-family:var(--font);color:var(--text);font-size:14px;line-height:1.5}.ds-i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.ds-btn{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font:500 13px var(--font);cursor:pointer;transition:background-color .15s ease,border-color .15s ease,transform .15s ease}.ds-btn:hover{background:var(--surface-2);border-color:var(--text-faint)}.ds-btn:active{transform:translateY(1px)}.ds-btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}.ds-btn:disabled{opacity:.55;cursor:not-allowed}"
+    },
+    {
+      "name": "Primaire knop",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Eén primaire actie per scherm of modal, in GLR-groen.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Opslaan</button>",
+      "css": ":host{--bg:#f3f5f8;--bg-raised:#fff;--surface:#fff;--surface-2:#f0f3f7;--border:#dde3ec;--border-strong:#c3ccd9;--text:#141b27;--text-muted:#4a586c;--text-faint:#66748a;--accent:#3f6b00;--accent-ink:#fff;--accent-soft:rgba(63,107,0,.09);--ok:#12794a;--ok-soft:rgba(18,121,74,.10);--warn:#8f5a00;--warn-soft:rgba(176,112,0,.12);--bad:#b42323;--bad-soft:rgba(180,35,35,.09);--purple:#6e3fc3;--purple-soft:rgba(110,63,195,.11);--focus:#0b63c5;--glr-lime:#8fe507;--board-text:#0b111b;--board-track:#e3e8ef;--shadow:0 1px 2px rgba(20,27,39,.06),0 6px 18px -10px rgba(20,27,39,.18);--radius:10px;--font:'Fira Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--mono:'Fira Code',ui-monospace,SFMono-Regular,Menlo,monospace;font-family:var(--font);color:var(--text);font-size:14px;line-height:1.5}.ds-btn{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font:500 13px var(--font);cursor:pointer;transition:background-color .15s ease,border-color .15s ease,transform .15s ease}.ds-btn:hover{background:var(--surface-2);border-color:var(--text-faint)}.ds-btn:active{transform:translateY(1px)}.ds-btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}.ds-btn:disabled{opacity:.55;cursor:not-allowed}.ds-btn-primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}.ds-btn-primary:hover{background:var(--accent);border-color:var(--accent);filter:brightness(1.08)}"
+    },
+    {
+      "name": "Ghost-knop",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Rustige actie zonder rand, bijv. annuleren of uitloggen.",
+      "html": "<button class=\"ds-btn ds-btn-ghost\">Annuleren</button>",
+      "css": ":host{--bg:#f3f5f8;--bg-raised:#fff;--surface:#fff;--surface-2:#f0f3f7;--border:#dde3ec;--border-strong:#c3ccd9;--text:#141b27;--text-muted:#4a586c;--text-faint:#66748a;--accent:#3f6b00;--accent-ink:#fff;--accent-soft:rgba(63,107,0,.09);--ok:#12794a;--ok-soft:rgba(18,121,74,.10);--warn:#8f5a00;--warn-soft:rgba(176,112,0,.12);--bad:#b42323;--bad-soft:rgba(180,35,35,.09);--purple:#6e3fc3;--purple-soft:rgba(110,63,195,.11);--focus:#0b63c5;--glr-lime:#8fe507;--board-text:#0b111b;--board-track:#e3e8ef;--shadow:0 1px 2px rgba(20,27,39,.06),0 6px 18px -10px rgba(20,27,39,.18);--radius:10px;--font:'Fira Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--mono:'Fira Code',ui-monospace,SFMono-Regular,Menlo,monospace;font-family:var(--font);color:var(--text);font-size:14px;line-height:1.5}.ds-btn{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font:500 13px var(--font);cursor:pointer;transition:background-color .15s ease,border-color .15s ease,transform .15s ease}.ds-btn:hover{background:var(--surface-2);border-color:var(--text-faint)}.ds-btn:active{transform:translateY(1px)}.ds-btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}.ds-btn:disabled{opacity:.55;cursor:not-allowed}.ds-btn-ghost{background:transparent;border-color:transparent;color:var(--text-muted)}.ds-btn-ghost:hover{background:var(--surface-2);border-color:transparent;color:var(--text)}"
+    },
+    {
+      "name": "Status-pills",
+      "kind": "chip",
+      "refersTo": "pill-ok",
+      "description": "Studentstatus: altijd kleur + icoon + label.",
+      "html": "<span class=\"ds-row\"><span class=\"ds-pill ds-ok\"><svg class=\"ds-i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg>Op koers</span><span class=\"ds-pill ds-warn\"><svg class=\"ds-i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/></svg>Gesprekspunt</span><span class=\"ds-pill ds-bad\"><svg class=\"ds-i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg>Bijsturen</span></span>",
+      "css": ":host{--bg:#f3f5f8;--bg-raised:#fff;--surface:#fff;--surface-2:#f0f3f7;--border:#dde3ec;--border-strong:#c3ccd9;--text:#141b27;--text-muted:#4a586c;--text-faint:#66748a;--accent:#3f6b00;--accent-ink:#fff;--accent-soft:rgba(63,107,0,.09);--ok:#12794a;--ok-soft:rgba(18,121,74,.10);--warn:#8f5a00;--warn-soft:rgba(176,112,0,.12);--bad:#b42323;--bad-soft:rgba(180,35,35,.09);--purple:#6e3fc3;--purple-soft:rgba(110,63,195,.11);--focus:#0b63c5;--glr-lime:#8fe507;--board-text:#0b111b;--board-track:#e3e8ef;--shadow:0 1px 2px rgba(20,27,39,.06),0 6px 18px -10px rgba(20,27,39,.18);--radius:10px;--font:'Fira Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--mono:'Fira Code',ui-monospace,SFMono-Regular,Menlo,monospace;font-family:var(--font);color:var(--text);font-size:14px;line-height:1.5}.ds-i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.ds-row{display:inline-flex;gap:8px;flex-wrap:wrap}.ds-pill{display:inline-flex;align-items:center;gap:5px;padding:1px 8px 1px 6px;border-radius:999px;font-size:11.5px;font-weight:500;line-height:1.6;white-space:nowrap}.ds-pill .ds-i{width:12px;height:12px;stroke-width:2.5}.ds-ok{color:var(--ok);background:var(--ok-soft)}.ds-warn{color:var(--warn);background:var(--warn-soft)}.ds-bad{color:var(--bad);background:var(--bad-soft)}"
+    },
+    {
+      "name": "Invoerveld",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Tekstinvoer in formulieren en modals, met label en hulptekst.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-lbl\">E-mailadres (optioneel)</span><input class=\"ds-input\" type=\"email\" placeholder=\"docent@glr.nl\"><span class=\"ds-help\">Laat leeg om in te loggen met het gedeelde teamwachtwoord.</span></label>",
+      "css": ":host{--bg:#f3f5f8;--bg-raised:#fff;--surface:#fff;--surface-2:#f0f3f7;--border:#dde3ec;--border-strong:#c3ccd9;--text:#141b27;--text-muted:#4a586c;--text-faint:#66748a;--accent:#3f6b00;--accent-ink:#fff;--accent-soft:rgba(63,107,0,.09);--ok:#12794a;--ok-soft:rgba(18,121,74,.10);--warn:#8f5a00;--warn-soft:rgba(176,112,0,.12);--bad:#b42323;--bad-soft:rgba(180,35,35,.09);--purple:#6e3fc3;--purple-soft:rgba(110,63,195,.11);--focus:#0b63c5;--glr-lime:#8fe507;--board-text:#0b111b;--board-track:#e3e8ef;--shadow:0 1px 2px rgba(20,27,39,.06),0 6px 18px -10px rgba(20,27,39,.18);--radius:10px;--font:'Fira Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--mono:'Fira Code',ui-monospace,SFMono-Regular,Menlo,monospace;font-family:var(--font);color:var(--text);font-size:14px;line-height:1.5}.ds-field{display:grid;gap:4px;max-width:360px}.ds-lbl{font-size:12.5px;font-weight:600}.ds-help{font-size:12px;color:var(--text-muted)}.ds-input{width:100%;min-height:38px;padding:0 12px;background:var(--surface);border:1px solid var(--border-strong);border-radius:8px;font:13px var(--font);color:var(--text);box-sizing:border-box}.ds-input::placeholder{color:var(--text-faint)}.ds-input:hover{border-color:var(--text-faint)}.ds-input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}"
+    },
+    {
+      "name": "Periodekeuze",
+      "kind": "nav",
+      "refersTo": "segmented-active",
+      "description": "Segmented control voor het periodefilter.",
+      "html": "<div class=\"ds-seg\" role=\"group\" aria-label=\"Periode\"><button aria-pressed=\"false\">Alles</button><button aria-pressed=\"true\">Sprint</button><button aria-pressed=\"false\">7 dagen</button><button aria-pressed=\"false\">Vandaag</button></div>",
+      "css": ":host{--bg:#f3f5f8;--bg-raised:#fff;--surface:#fff;--surface-2:#f0f3f7;--border:#dde3ec;--border-strong:#c3ccd9;--text:#141b27;--text-muted:#4a586c;--text-faint:#66748a;--accent:#3f6b00;--accent-ink:#fff;--accent-soft:rgba(63,107,0,.09);--ok:#12794a;--ok-soft:rgba(18,121,74,.10);--warn:#8f5a00;--warn-soft:rgba(176,112,0,.12);--bad:#b42323;--bad-soft:rgba(180,35,35,.09);--purple:#6e3fc3;--purple-soft:rgba(110,63,195,.11);--focus:#0b63c5;--glr-lime:#8fe507;--board-text:#0b111b;--board-track:#e3e8ef;--shadow:0 1px 2px rgba(20,27,39,.06),0 6px 18px -10px rgba(20,27,39,.18);--radius:10px;--font:'Fira Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--mono:'Fira Code',ui-monospace,SFMono-Regular,Menlo,monospace;font-family:var(--font);color:var(--text);font-size:14px;line-height:1.5}.ds-seg{display:inline-flex;border:1px solid var(--border-strong);border-radius:8px;overflow:hidden;background:var(--surface)}.ds-seg button{min-height:30px;padding:0 12px;border:0;border-right:1px solid var(--border-strong);background:transparent;color:var(--text-muted);font:12.5px var(--font);cursor:pointer}.ds-seg button:last-child{border-right:0}.ds-seg button:hover{background:var(--surface-2);color:var(--text)}.ds-seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);font-weight:600}.ds-seg button:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}"
+    },
+    {
+      "name": "KPI-tegel",
+      "kind": "card",
+      "refersTo": "kpi",
+      "description": "Kerngetal van de klas in de KPI-strook.",
+      "html": "<div class=\"ds-kpi ds-kpi-bad\"><span class=\"ds-kpi-label\"><svg class=\"ds-i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg>Bijsturen</span><span class=\"ds-kpi-value\">3</span></div>",
+      "css": ":host{--bg:#f3f5f8;--bg-raised:#fff;--surface:#fff;--surface-2:#f0f3f7;--border:#dde3ec;--border-strong:#c3ccd9;--text:#141b27;--text-muted:#4a586c;--text-faint:#66748a;--accent:#3f6b00;--accent-ink:#fff;--accent-soft:rgba(63,107,0,.09);--ok:#12794a;--ok-soft:rgba(18,121,74,.10);--warn:#8f5a00;--warn-soft:rgba(176,112,0,.12);--bad:#b42323;--bad-soft:rgba(180,35,35,.09);--purple:#6e3fc3;--purple-soft:rgba(110,63,195,.11);--focus:#0b63c5;--glr-lime:#8fe507;--board-text:#0b111b;--board-track:#e3e8ef;--shadow:0 1px 2px rgba(20,27,39,.06),0 6px 18px -10px rgba(20,27,39,.18);--radius:10px;--font:'Fira Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--mono:'Fira Code',ui-monospace,SFMono-Regular,Menlo,monospace;font-family:var(--font);color:var(--text);font-size:14px;line-height:1.5}.ds-i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.ds-kpi{display:flex;flex-direction:column;gap:2px;width:200px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;box-shadow:var(--shadow)}.ds-kpi-label{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--text-muted);font-weight:500}.ds-kpi-value{font:600 28px/1.15 var(--mono);letter-spacing:-.03em;font-variant-numeric:tabular-nums}.ds-kpi-bad .ds-kpi-label,.ds-kpi-bad .ds-kpi-value{color:var(--bad)}"
+    },
+    {
+      "name": "Teamkaart",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Signatuurcomponent: team met gezondheidsbalk en studentrijen.",
+      "html": "<article class=\"ds-card\"><header class=\"ds-head\"><h2>Team Noord</h2><span class=\"ds-repo\">glr-d2a/team-noord</span></header><div class=\"ds-health\"><i class=\"ds-h-ok\"></i><i class=\"ds-h-warn\"></i><i class=\"ds-h-bad\"></i></div><table class=\"ds-t\"><thead><tr><th>Student</th><th class=\"ds-num\">Commits</th><th>Status</th></tr></thead><tbody><tr><td>Student A</td><td class=\"ds-num\">14</td><td><span class=\"ds-pill ds-ok\"><svg class=\"ds-i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg>Op koers</span></td></tr><tr><td>Student B</td><td class=\"ds-num ds-zero\">0</td><td><span class=\"ds-pill ds-bad\"><svg class=\"ds-i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg>Bijsturen</span></td></tr></tbody></table></article>",
+      "css": ":host{--bg:#f3f5f8;--bg-raised:#fff;--surface:#fff;--surface-2:#f0f3f7;--border:#dde3ec;--border-strong:#c3ccd9;--text:#141b27;--text-muted:#4a586c;--text-faint:#66748a;--accent:#3f6b00;--accent-ink:#fff;--accent-soft:rgba(63,107,0,.09);--ok:#12794a;--ok-soft:rgba(18,121,74,.10);--warn:#8f5a00;--warn-soft:rgba(176,112,0,.12);--bad:#b42323;--bad-soft:rgba(180,35,35,.09);--purple:#6e3fc3;--purple-soft:rgba(110,63,195,.11);--focus:#0b63c5;--glr-lime:#8fe507;--board-text:#0b111b;--board-track:#e3e8ef;--shadow:0 1px 2px rgba(20,27,39,.06),0 6px 18px -10px rgba(20,27,39,.18);--radius:10px;--font:'Fira Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--mono:'Fira Code',ui-monospace,SFMono-Regular,Menlo,monospace;font-family:var(--font);color:var(--text);font-size:14px;line-height:1.5}.ds-i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.ds-card{max-width:600px;background:var(--surface);border:1px solid color-mix(in srgb,var(--bad) 45%,var(--border));border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}.ds-head{padding:14px 16px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}.ds-head h2{margin:0;font-size:16px;font-weight:700;letter-spacing:-.01em}.ds-repo{font:12px var(--mono);color:var(--text-muted)}.ds-health{display:flex;height:6px;margin:0 16px 12px;border-radius:99px;overflow:hidden;background:var(--surface-2);gap:2px}.ds-health i{display:block;height:100%}.ds-h-ok{background:var(--ok);flex:3}.ds-h-warn{background:var(--warn);flex:1}.ds-h-bad{background:var(--bad);flex:1}.ds-t{width:100%;border-collapse:collapse;text-align:left}.ds-t th{padding:8px 16px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text-faint);background:var(--bg-raised);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}.ds-t td{padding:9px 16px;border-bottom:1px solid var(--border)}.ds-t tbody tr:last-child td{border-bottom:0}.ds-t tbody tr:hover{background:var(--surface-2)}.ds-num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}.ds-zero{color:var(--bad);font-weight:600}.ds-pill{display:inline-flex;align-items:center;gap:5px;padding:1px 8px 1px 6px;border-radius:999px;font-size:11.5px;font-weight:500;line-height:1.6}.ds-pill .ds-i{width:12px;height:12px;stroke-width:2.5}.ds-ok{color:var(--ok);background:var(--ok-soft)}.ds-bad{color:var(--bad);background:var(--bad-soft)}"
+    },
+    {
+      "name": "Toast",
+      "kind": "custom",
+      "refersTo": "toast",
+      "description": "Korte terugmelding rechtsonder met gekleurde linkerrand.",
+      "html": "<div class=\"ds-toast ds-toast-ok\">Logregel opgeslagen</div>",
+      "css": ":host{--bg:#f3f5f8;--bg-raised:#fff;--surface:#fff;--surface-2:#f0f3f7;--border:#dde3ec;--border-strong:#c3ccd9;--text:#141b27;--text-muted:#4a586c;--text-faint:#66748a;--accent:#3f6b00;--accent-ink:#fff;--accent-soft:rgba(63,107,0,.09);--ok:#12794a;--ok-soft:rgba(18,121,74,.10);--warn:#8f5a00;--warn-soft:rgba(176,112,0,.12);--bad:#b42323;--bad-soft:rgba(180,35,35,.09);--purple:#6e3fc3;--purple-soft:rgba(110,63,195,.11);--focus:#0b63c5;--glr-lime:#8fe507;--board-text:#0b111b;--board-track:#e3e8ef;--shadow:0 1px 2px rgba(20,27,39,.06),0 6px 18px -10px rgba(20,27,39,.18);--radius:10px;--font:'Fira Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--mono:'Fira Code',ui-monospace,SFMono-Regular,Menlo,monospace;font-family:var(--font);color:var(--text);font-size:14px;line-height:1.5}.ds-toast{max-width:380px;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;font-size:13px;background:var(--surface);border:1px solid var(--border-strong);border-left-width:4px;box-shadow:var(--shadow)}.ds-toast-ok{border-left-color:var(--ok)}"
+    },
+    {
+      "name": "Digiborddoel",
+      "kind": "card",
+      "refersTo": "board-tile",
+      "description": "Signatuurcomponent op het digibord: klasdoel met limoen voortgangsbalk.",
+      "html": "<div class=\"ds-goal ds-done\"><h3>Commits <span class=\"ds-badge\"><svg class=\"ds-i ds-i-bold\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg>Behaald</span></h3><p class=\"ds-val\"><b>42</b> / 40</p><div class=\"ds-bar\"><i></i></div></div>",
+      "css": ":host{--bg:#f3f5f8;--bg-raised:#fff;--surface:#fff;--surface-2:#f0f3f7;--border:#dde3ec;--border-strong:#c3ccd9;--text:#141b27;--text-muted:#4a586c;--text-faint:#66748a;--accent:#3f6b00;--accent-ink:#fff;--accent-soft:rgba(63,107,0,.09);--ok:#12794a;--ok-soft:rgba(18,121,74,.10);--warn:#8f5a00;--warn-soft:rgba(176,112,0,.12);--bad:#b42323;--bad-soft:rgba(180,35,35,.09);--purple:#6e3fc3;--purple-soft:rgba(110,63,195,.11);--focus:#0b63c5;--glr-lime:#8fe507;--board-text:#0b111b;--board-track:#e3e8ef;--shadow:0 1px 2px rgba(20,27,39,.06),0 6px 18px -10px rgba(20,27,39,.18);--radius:10px;--font:'Fira Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--mono:'Fira Code',ui-monospace,SFMono-Regular,Menlo,monospace;font-family:var(--font);color:var(--text);font-size:14px;line-height:1.5}.ds-i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.ds-goal{max-width:420px;padding:14px 16px;background:#fff;color:var(--board-text);border:2px solid var(--accent);border-radius:12px;box-shadow:0 0 0 3px var(--glr-lime);font-size:18px;font-weight:500}.ds-goal h3{margin:0;font-weight:800;display:flex;align-items:center;gap:8px}.ds-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:999px;background:var(--glr-lime);color:var(--board-text);font-size:.8em;font-weight:800}.ds-i-bold{width:1em;height:1em;stroke-width:3}.ds-val{margin:6px 0 8px;font-size:28px;font-weight:700;line-height:1.15}.ds-val b{font-size:1.5em;font-weight:800}.ds-bar{height:22px;background:var(--board-track);border:1px solid var(--border-strong);border-radius:999px;overflow:hidden}.ds-bar i{display:block;height:100%;width:100%;background:var(--glr-lime)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Het Lesronde-kompas",
+    "overview": "Het dashboard is een kompas, geen scorebord. In de docentweergave wijst het aan wáár en wanneer een docent moet bijsturen\nof begeleiden: rustig, dicht op de data, met kleur alleen waar actie nodig is. Op het digibord draait hetzelfde kompas\nnaar de klas: groot, helder en op afstand leesbaar, zodat studenten tijdens de les zien waar ze samen staan, zonder\ndat individuen worden afgerekend.\n\nTwee registers delen één basis. De docentweergave is compact en zakelijk: Fira Sans voor tekst, Fira Code voor alles wat\neen getal, handle, repo of SHA is, lichte vlakken met dunne randen en een nauwelijks zichtbare schaduw. Het digibord\nschaalt mee met het scherm (`clamp()`), maakt de koppen extra zwaar, zet dikkere randen op tegels en brengt GLR-limoen\nbinnen als enige feestelijke kleur voor voortgang en behaalde doelen.\n\nWat we afwijzen: gamification (ranglijsten, badges, confetti), SaaS-glans (gradients, glassmorphism, grote\nillustraties), een donkere dev-tool-look en verkeerslicht-overdaad met grote rode of groene vlakken. Status blijft klein,\neerlijk en altijd voorzien van een icoon en een label.",
+    "keyCharacteristics": [
+      "Licht en rustig (`color-scheme: light`), dichte informatie zonder ruis.",
+      "Status klein en drievoudig gecodeerd: kleur + icoon + tekst (Op koers / Gesprekspunt / Bijsturen).",
+      "Getallen, handles en repo's in Fira Code met tabulaire cijfers.",
+      "GLR-groen als docent-accent; GLR-limoen alleen op het digibord.",
+      "Het digibord schaalt vloeiend met de viewport en is leesbaar vanaf de achterste rij."
+    ],
+    "rules": [
+      {
+        "name": "The Lime-on-the-Board Rule",
+        "body": "GLR-limoen verschijnt alleen binnen `.board`. In de docentweergave is GLR-groen het",
+        "section": "colors"
+      },
+      {
+        "name": "The Never-Color-Alone Rule",
+        "body": "Een status heeft altijd kleur, icoon (check / alert / x) én tekstlabel. Kleur alleen",
+        "section": "colors"
+      },
+      {
+        "name": "The Flat-Board Rule",
+        "body": "Het digibord gebruikt geen schaduwen; diepte komt uit dikkere randen (2px `border-strong`) en",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** gebruik de tokens uit `:root` in `public/css/styles.css`; voeg nieuwe kleuren daar toe, niet in componenten.",
+      "**Do** geef elke status kleur + icoon + label (Op koers / Gesprekspunt / Bijsturen).",
+      "**Do** zet getallen, handles, repo-namen en SHA's in Fira Code met `font-variant-numeric: tabular-nums`.",
+      "**Do** houd GLR-limoen (#8fe507) binnen `.board` en altijd met `board-text` (#0b111b) erop.",
+      "**Do** laat het digibord meeschalen met `clamp()` en controleer leesbaarheid op projectieafstand.",
+      "**Do** respecteer `prefers-reduced-motion`; animaties blijven kort (.15s hover, .2–.3s binnenkomst).",
+      "**Do** houd de focusring zichtbaar: 2px `focus` (#0b63c5) met 2px offset."
+    ],
+    "donts": [
+      "**Don't** voeg gamification toe: geen ranglijsten, rangnummers, badges, punten of confetti.",
+      "**Don't** gebruik SaaS-glans: geen gradients, glassmorphism (buiten de bestaande topbar-blur) of grote illustraties.",
+      "**Don't** maak een donkere modus of dev-tool-look; de pagina blijft `color-scheme: light`.",
+      "**Don't** kleur grote vlakken rood of groen; status blijft klein (pills, dunne randen, balkjes).",
+      "**Don't** gebruik GLR-limoen als tekstkleur of in de docentweergave.",
+      "**Don't** voeg schaduwen toe op het digibord; gebruik 2px randen.",
+      "**Don't** gebruik inline `style=\"…\"` of `innerHTML`; de CSP verbiedt het en CI controleert het."
+    ]
+  }
+}
