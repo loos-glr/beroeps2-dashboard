@@ -56,6 +56,7 @@ export async function load({ force = false, sync = false } = {}) {
     if (mine.signal.aborted) return;
     Object.assign(dashboard, { teams: data.teams, generatedAt: data.generatedAt, sync: data.sync, periodInfo: data.period, github: data.github, loaded: true });
     setTeamCount(projectId, id, data.teams.length);
+    data.teams.forEach(logTeamError);
     if (!data.github?.graphql) loadRateLimit();
     if (!sync && !force) startQueue(data.teams.filter(t => t.needsSync).map(t => t.id));
   } catch (err) {
@@ -150,7 +151,15 @@ export async function refreshTeam(teamId) {
   }
 }
 
+/** Technische foutdetails horen in de console, niet in de interface. */
+export function logTeamError(team) {
+  if (!team?.error) return;
+  const failed = team.cacheStatus === 'error' && !team.totals;
+  (failed ? console.error : console.warn)(`[dashboard] Team "${team.teamName}" (${team.repo ?? team.id}) kon niet worden ververst:`, team.error, team);
+}
+
 export function replaceTeam(team) {
+  logTeamError(team);
   const i = dashboard.teams.findIndex(t => t.id === team.id);
   if (i === -1) {
     dashboard.teams.push(team);

@@ -112,7 +112,7 @@ export default {
             onSave=${payload => save(t, payload, () => { noteOpen.value = false; toast('Opgeslagen in het logboek.', 'ok', 2500); })} />` : null}
 
           ${failed
-            ? html`<p class="panel-error" role="alert"><${Icon} name="x" /><span>${t.error || 'Team kon niet worden opgehaald'}</span></p>`
+            ? html`<p class="panel-error" role="alert"><${Icon} name="x" /><span>Dit team kon niet worden opgehaald. Controleer of de repository bestaat en of het GitHub-token toegang heeft. Technische details staan in de browserconsole.</span></p>`
             : html`
               ${t.collaboratorsDetected === false ? html`<p class="panel-note"><${Icon} name="alert" />Alleen studenten met commits zijn zichtbaar; zonder token met collaborator-rechten ontbreken studenten zonder commits.</p>` : null}
               <p class="panel-sub">Aantallen: ${per}</p>

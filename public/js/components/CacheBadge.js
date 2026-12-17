@@ -12,7 +12,7 @@ export default {
       const b = CACHE_BADGES[t.cacheStatus] ?? CACHE_BADGES.error;
       const age = t.fetchedAt ? formatAge(t.fetchedAt) : '';
       const label = t.cacheStatus === 'fresh' && age ? `${b.label} (${age})` : b.label;
-      return html`<${Pill} cls=${`${b.cls} cache-badge`} icon=${b.icon} title=${t.error || (t.fetchedAt ? `Opgehaald ${age}` : '')}>${label}<//>`;
+      return html`<${Pill} cls=${`${b.cls} cache-badge`} icon=${b.icon} title=${t.error ? 'Verversen mislukt, zie de browserconsole voor details' : (t.fetchedAt ? `Opgehaald ${age}` : '')}>${label}<//>`;
     };
   },
 };
