@@ -4,10 +4,9 @@ import { contexts, load as loadContexts, reset as resetContexts } from '../store
 import { projects, load as loadProjects, reset as resetProjects } from '../store/projects.js';
 import { dashboard, clear as clearDashboard } from '../store/dashboard.js';
 import { reset as resetCoaching } from '../store/coaching.js';
-import { ui, closeModal, openModal, enterBoard, exitBoard } from '../store/ui.js';
+import { ui, closeModal, exitBoard } from '../store/ui.js';
 import LoginView from './LoginView.js';
 import AppHeader from './AppHeader.js';
-import ContextBar from './ContextBar.js';
 import DashboardView from './DashboardView.js';
 import ClassBoardView from './ClassBoardView.js';
 import EmptyState from './EmptyState.js';
@@ -16,7 +15,10 @@ import IdentityModal from './IdentityModal.js';
 import TeamEditModal from './TeamEditModal.js';
 import ManageModal from './manage/ManageModal.js';
 import TokenModal from './TokenModal.js';
-import Icon from './ui/Icon.js';
+import ContextModal from './ContextModal.js';
+import ProjectModal from './ProjectModal.js';
+import SettingsModal from './SettingsModal.js';
+import GithubModal from './GithubModal.js';
 import Toasts from './ui/Toasts.js';
 
 // Eerst projecten, dan klassen: bij het kiezen van de klas wordt het bijbehorende project meteen gekozen
@@ -25,18 +27,16 @@ onAuthenticated(loadContexts);
 onSignedOut(() => { resetContexts(); resetProjects(); clearDashboard(); resetCoaching(); closeModal(); exitBoard(); });
 
 /** Modals per type; komen binnen met 4d/4e. */
-const MODALS = { detail: StudentDetail, identity: IdentityModal, team: TeamEditModal, token: TokenModal, manage: ManageModal };
+const MODALS = {
+  detail: StudentDetail, identity: IdentityModal, team: TeamEditModal, token: TokenModal, manage: ManageModal,
+  context: ContextModal, project: ProjectModal, settings: SettingsModal, github: GithubModal,
+};
 
 function Shell() {
   if (ui.board && contexts.selectedId && projects.selectedId) return html`<${ClassBoardView} />`;
   const Modal = ui.modal ? MODALS[ui.modal.type] : null;
   return html`
-    <${AppHeader}>
-      ${contexts.selectedId && projects.selectedId ? html`<button type="button" class="btn btn-primary" disabled=${!dashboard.teams.length} onClick=${enterBoard}><${Icon} name="screen" />Digibord-modus</button>` : null}
-      ${contexts.selectedId && projects.selectedId ? html`<button type="button" class="btn" onClick=${() => openModal('manage')}><${Icon} name="users" />Beheer</button>` : null}
-      <button type="button" class="btn" onClick=${() => openModal('token')}><${Icon} name="key" />Token</button>
-    <//>
-    ${contexts.loaded && contexts.list.length ? html`<${ContextBar} />` : null}
+    <${AppHeader} />
     ${!contexts.loaded
       ? html`<div class="loading" role="status">Klassen laden…</div>`
       : contexts.list.length

@@ -10,6 +10,20 @@ import BoardTeamTile from './board/BoardTeamTile.js';
 const HEARTBEAT_MS = 30000;
 
 /**
+ * Kolommen en rijen waarmee n teams het scherm (±16:9) het best vullen: tegels dicht bij 1,7 : 1 en weinig lege cellen.
+ * Het digibord kan niet bladeren, dus alle teams moeten tegelijk zichtbaar zijn; de tegels schalen mee met hun cel.
+ */
+export function gridFor(n) {
+  let best = null;
+  for (let c = 1; c <= Math.min(n, 10); c++) {
+    const r = Math.ceil(n / c);
+    const score = Math.abs(Math.log((1.9 * r) / c / 1.7)) + 0.12 * (c * r - n);
+    if (!best || score < best.score) best = { cols: c, rows: r, score };
+  }
+  return best ?? { cols: 1, rows: 1 };
+}
+
+/**
  * Digibord / klas-modus: alleen klas- en teamcijfers, geen docentgegevens (status, notities, wachtrij, beheer).
  * Beheert de hartslag voor relatieve tijden en auto-verversen; alles wordt bij verlaten opgeruimd.
  */
@@ -59,14 +73,19 @@ export default {
     });
 
     return () => {
-      let body;
+      let body, fit = false;
+      const n = dashboard.teams.length;
       if (!dashboard.loaded && dashboard.loading) body = html`<div class="loading" role="status">Ophalen…</div>`;
       else if (dashboard.error && !dashboard.loaded) body = html`<div class="placeholder"><h2>Gegevens laden mislukt</h2><p>${dashboard.error}</p></div>`;
       else if (dashboard.loaded && !dashboard.teams.length) body = html`<div class="placeholder"><h2>Nog geen teams in deze klas</h2></div>`;
-      else body = html`<div class="b-grid">${dashboard.teams.map(t => html`<${BoardTeamTile} key=${t.id} team=${t} now=${now.value} />`)}</div>`;
+      else {
+        fit = true;
+        const { cols, rows } = gridFor(n);
+        body = html`<div class="b-grid" style=${{ '--cols': cols, '--rows': rows }}>${dashboard.teams.map(t => html`<div key=${t.id} class="b-cell"><${BoardTeamTile} team=${t} now=${now.value} /></div>`)}</div>`;
+      }
 
       return html`
-        <div class="board">
+        <div class=${`board ${fit ? 'is-fit' : ''} ${n > 8 ? 'is-dense' : ''}`}>
           <${BoardHeader} now=${now.value} fullscreen=${fullscreen.value} onExit=${exitBoard} onToggleFullscreen=${toggleFullscreen} />
           <${MomentumBanner} />
           <main aria-busy=${dashboard.loading ? 'true' : 'false'}>${body}</main>
