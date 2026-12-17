@@ -124,12 +124,12 @@ check('toekomstige afspraak blijft open', [$r3['summaries']['students'][$sid]['o
 echo "update en delete\n";
 $open = $logs->create(1, ['studentId' => $sid, 'followUpDate' => '2026-11-01', 'noteText' => 'oud'], $now);
 check('verlopen afspraak is due', $open['summaries']['students'][$sid]['dueFollowUps'], 1);
-$u = $logs->update($open['log']['id'], ['isResolved' => true]);
+$u = $logs->update($open['log']['id'], ['isResolved' => true], $now);
 check('afronden: isResolved', $u['log']['isResolved'], true);
 check('afronden: due weer 0', $u['summaries']['students'][$sid]['dueFollowUps'], 0);
-$u = $logs->update($open['log']['id'], ['followUpDate' => null, 'noteText' => 'aangepast']);
+$u = $logs->update($open['log']['id'], ['followUpDate' => null, 'noteText' => 'aangepast'], $now);
 check('datum wissen + tekst wijzigen', [$u['log']['followUpDate'], $u['log']['noteText']], [null, 'aangepast']);
-$d = $logs->delete($open['log']['id']);
+$d = $logs->delete($open['log']['id'], $now);
 check('delete: log weg', count(array_filter($logs->list(1), static fn ($l) => $l['id'] === $open['log']['id'])), 0);
 try {
     $logs->update(99999, ['isResolved' => true]);

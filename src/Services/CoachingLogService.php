@@ -123,7 +123,7 @@ final class CoachingLogService
      * @param array{isResolved?: bool, noteText?: string, followUpDate?: ?string} $fields alleen meegegeven velden
      * @return array{log: array<string, mixed>, summaries: array<string, mixed>}
      */
-    public function update(int $id, array $fields): array
+    public function update(int $id, array $fields, ?DateTimeImmutable $now = null): array
     {
         $log = $this->find($id);
         $set = [];
@@ -143,15 +143,15 @@ final class CoachingLogService
         if ($set !== []) {
             ($this->db)()->prepare('UPDATE coaching_logs SET ' . implode(', ', $set) . ' WHERE id = :id')->execute($params);
         }
-        return ['log' => $this->find($id), 'summaries' => $this->summaries($log['contextId'])];
+        return ['log' => $this->find($id), 'summaries' => $this->summaries($log['contextId'], $now)];
     }
 
     /** @return array{summaries: array<string, mixed>} */
-    public function delete(int $id): array
+    public function delete(int $id, ?DateTimeImmutable $now = null): array
     {
         $log = $this->find($id);
         ($this->db)()->prepare('DELETE FROM coaching_logs WHERE id = :id')->execute(['id' => $id]);
-        return ['summaries' => $this->summaries($log['contextId'])];
+        return ['summaries' => $this->summaries($log['contextId'], $now)];
     }
 
     /** @return array{teams: array<int, array<string, mixed>>, students: array<int, array<string, mixed>>} */
