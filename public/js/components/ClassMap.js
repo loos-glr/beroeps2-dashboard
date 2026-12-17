@@ -36,7 +36,6 @@ export default {
       return html`
         <section class="room" aria-label="Plattegrond van het lokaal">
           <div class="room-head">
-            <div class="room-front">Voorkant van het lokaal</div>
             <label class="switch">
               <input type="checkbox" checked=${ui.onlyAttention} onChange=${e => { ui.onlyAttention = e.target.checked; }} />
               <span class="track" aria-hidden="true"></span><span>Alleen teams met aandacht</span>
