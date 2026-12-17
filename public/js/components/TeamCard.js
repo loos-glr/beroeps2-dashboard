@@ -1,5 +1,6 @@
 import { html } from '../lib/vue.js';
 import { dashboard, refreshTeam } from '../store/dashboard.js';
+import { contexts } from '../store/contexts.js';
 import { ui, openModal, toast } from '../store/ui.js';
 import { createLog } from '../store/coaching.js';
 import { periodLabel } from '../util/status.js';
@@ -63,6 +64,7 @@ export default {
               ${head}
               <${ExtLink} href=${url} cls="repo-link">${t.repo} <${Icon} name="ext" /><//>
               <${CacheBadge} team=${t} />
+              ${t.contextIds?.length > 1 ? html` <${Pill} cls="muted" icon="users">Combi: ${t.contextIds.map(id => contexts.list.find(c => c.id === id)?.className ?? id).join(' + ')}<//>` : null}
               ${per ? html` <${Pill} cls="purple" icon="pulse">Periode: ${periodLabel(dashboard.period)}<//>` : null}
             </div>
             <div class="chips">

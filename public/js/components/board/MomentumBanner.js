@@ -1,7 +1,6 @@
 import { html, ref } from '../../lib/vue.js';
 import { dashboard } from '../../store/dashboard.js';
-import { contexts } from '../../store/contexts.js';
-import { classStats, classGoals, setGoal, resetGoals } from '../../store/board.js';
+import { goalKey, classStats, classGoals, setGoal, resetGoals } from '../../store/board.js';
 import { periodLabel } from '../../util/status.js';
 import Icon from '../ui/Icon.js';
 import ProgressBar from '../ui/ProgressBar.js';
@@ -39,7 +38,7 @@ export default {
 
     return () => {
       const k = classStats.value, g = classGoals.value;
-      const period = dashboard.period, ctxId = contexts.selectedId;
+      const period = dashboard.period, ctxId = goalKey.value;
       return html`
         <section class="b-momentum" aria-label=${`Klasdoelen: ${periodLabel(period)}`}>
           <div class="b-momentum-head">

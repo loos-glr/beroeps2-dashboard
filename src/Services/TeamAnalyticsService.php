@@ -12,7 +12,7 @@ use PDO;
 
 /**
  * Dashboardcijfers uit de lokale repo_*-tabellen. Verlopen teams worden eerst incrementeel gesynct
- * via GitHubGraphQLService (TTL = academic_contexts.cache_ttl_minutes); daarna worden periode-filter,
+ * via GitHubGraphQLService (TTL = cache_ttl_minutes van de bekeken klas); daarna worden periode-filter,
  * ontdubbeling en studentstatus puur uit MariaDB berekend, dus zonder extra GitHub-calls.
  */
 final class TeamAnalyticsService
@@ -33,22 +33,26 @@ final class TeamAnalyticsService
     /* ===== Publieke API ===== */
 
     /** @return array{team: array<string, mixed>, github: array<string, mixed>, sync: array<string, int>, period: array<string, mixed>} */
-    public function getTeamDashboardData(int $teamId, bool $forceRefresh = true, string $period = 'all', ?bool $forceCollaborators = null): array
+    public function getTeamDashboardData(int $teamId, bool $forceRefresh = true, string $period = 'all', ?bool $forceCollaborators = null, ?int $contextId = null): array
     {
-        $rows = $this->loadTeamRows('t.id = :id', ['id' => $teamId]);
+        // Zonder klas: de laagste klas van het team (instellingen als TTL/drempel komen van de klas)
+        $rows = $this->loadTeamRows('t.id = :id', ['id' => $teamId], $contextId);
         if ($rows === []) {
             throw new HttpException(404, 'Team niet gevonden');
         }
-        $run = $this->run($rows, $forceRefresh, true, $period, $forceCollaborators ?? $forceRefresh);
+        $run = $this->run($rows, $forceRefresh, true, $period, $forceCollaborators ?? $forceRefresh, (int) $rows[0]['context_id']);
         return ['team' => $run['teams'][0], 'github' => $run['github'], 'sync' => $run['sync'], 'period' => $run['period']];
     }
 
     /** @return array<string, mixed> */
-    public function getContextDashboardData(int $contextId, bool $forceRefresh = false, string $period = 'all', bool $sync = true): array
+    public function getContextDashboardData(int $contextId, int $projectId, bool $forceRefresh = false, string $period = 'all', bool $sync = true): array
     {
+        $projects = new ProjectService($this->db);
         $context = (new ContextService($this->db))->find($contextId);
-        $rows = $this->loadTeamRows('t.context_id = :id', ['id' => $contextId]);
-        $run = $this->run($rows, $forceRefresh, $sync, $period, $forceRefresh);
+        $projects->assertLinked($projectId, $contextId);
+        $project = $projects->find($projectId);
+        $rows = $this->loadTeamRows('t.project_id = :p', ['p' => $projectId], $contextId);
+        $run = $this->run($rows, $forceRefresh, $sync, $period, $forceRefresh, $contextId);
 
         $kpis = ['teams' => count($run['teams']), 'students' => 0, 'green' => 0, 'amber' => 0, 'red' => 0,
             'commits' => 0, 'prs' => 0, 'openIssues' => 0];
@@ -64,6 +68,7 @@ final class TeamAnalyticsService
 
         return [
             'context' => $context,
+            'project' => $project,
             'generatedAt' => Dates::now()->format('Y-m-d\TH:i:s\Z'),
             'period' => $run['period'],
             'github' => $run['github'],
@@ -76,20 +81,31 @@ final class TeamAnalyticsService
     /* ===== Pipeline: laden → verlopen teams syncen → aggregeren uit SQL → verrijken ===== */
 
     /**
+     * Teams met de instellingen (TTL, drempel, sprint) van de bekeken klas. `context_id` in het resultaat is die klas;
+     * `context_ids` zijn alle klassen van het team. Met $contextId = null geldt de laagste klas van elk team.
+     *
      * @param array<string, mixed> $params
      * @return list<array<string, mixed>>
      */
-    private function loadTeamRows(string $where, array $params): array
+    private function loadTeamRows(string $where, array $params, ?int $contextId): array
     {
+        $viewCtx = $contextId === null
+            ? 'tc.context_id = (SELECT MIN(m.context_id) FROM team_contexts m WHERE m.team_id = t.id)'
+            : 'tc.context_id = :__ctx';
+        if ($contextId !== null) {
+            $params['__ctx'] = $contextId;
+        }
         // De TTL-controle gebeurt in SQL (UTC), dus geen PHP/DB-tijdzoneverschil
         $stmt = ($this->db)()->prepare(
-            "SELECT t.id, t.context_id, t.team_name, t.repo_full_name, t.last_synced_at, t.collaborators_synced_at,
+            "SELECT t.id, t.project_id, tc.context_id, t.team_name, t.repo_full_name, t.last_synced_at, t.collaborators_synced_at,
                     t.collaborators_detected, t.branch_count, t.last_sync_cost,
+                    (SELECT GROUP_CONCAT(x.context_id ORDER BY x.context_id) FROM team_contexts x WHERE x.team_id = t.id) AS context_ids,
                     c.cache_ttl_minutes, c.inactivity_threshold_days, c.sprint_start_date,
                     (t.last_synced_at IS NOT NULL
                      AND t.last_synced_at > UTC_TIMESTAMP() - INTERVAL c.cache_ttl_minutes MINUTE) AS is_fresh
              FROM teams t
-             JOIN academic_contexts c ON c.id = t.context_id
+             JOIN team_contexts tc ON tc.team_id = t.id AND {$viewCtx}
+             JOIN academic_contexts c ON c.id = tc.context_id
              WHERE {$where}
              ORDER BY t.team_name, t.id"
         );
@@ -101,7 +117,7 @@ final class TeamAnalyticsService
      * @param list<array<string, mixed>> $rows
      * @return array{teams: list<array<string, mixed>>, github: array<string, mixed>, sync: array<string, int>, period: array<string, mixed>}
      */
-    private function run(array $rows, bool $force, bool $sync, string $period, bool $forceCollaborators): array
+    private function run(array $rows, bool $force, bool $sync, string $period, bool $forceCollaborators, int $contextId): array
     {
         $now = Dates::now();
         $errors = [];
@@ -113,7 +129,7 @@ final class TeamAnalyticsService
             if ($stale !== []) {
                 [$syncedIds, $errors, $cost] = $this->refresh($stale, $force, $forceCollaborators);
                 $ids = implode(',', array_map(static fn ($r) => (int) $r['id'], $rows));
-                $rows = $this->loadTeamRows("t.id IN ({$ids})", []);
+                $rows = $this->loadTeamRows("t.id IN ({$ids})", [], $contextId);
             }
         }
 
@@ -136,7 +152,7 @@ final class TeamAnalyticsService
 
         $coaching = $rows === [] || $this->coaching === null
             ? ['teams' => [], 'students' => []]
-            : $this->coaching->summaries((int) $rows[0]['context_id'], $now);
+            : $this->coaching->summaries($contextId, $now);
         $none = CoachingLogService::emptySummary();
 
         $excludedAccounts = $this->excludedAccounts();
@@ -169,6 +185,8 @@ final class TeamAnalyticsService
                 'id' => $id,
                 'teamName' => $row['team_name'],
                 'repo' => $row['repo_full_name'],
+                'projectId' => (int) $row['project_id'],
+                'contextIds' => array_map('intval', explode(',', (string) $row['context_ids'])),
                 'expectedMembers' => $expected[$id] ?? [],
                 'fetchedAt' => Dates::fromDb($row['last_synced_at']),
                 'cacheStatus' => $status,
@@ -229,9 +247,9 @@ final class TeamAnalyticsService
                 if (!$force) {
                     $re = $pdo->prepare(
                         'SELECT t.last_synced_at > UTC_TIMESTAMP() - INTERVAL c.cache_ttl_minutes MINUTE
-                         FROM teams t JOIN academic_contexts c ON c.id = t.context_id WHERE t.id = :t'
+                         FROM teams t JOIN academic_contexts c ON c.id = :c WHERE t.id = :t'
                     );
-                    $re->execute(['t' => $id]);
+                    $re->execute(['t' => $id, 'c' => (int) $row['context_id']]);
                     if ((int) $re->fetchColumn() === 1) {
                         continue;     // intussen door een andere request ververst
                     }

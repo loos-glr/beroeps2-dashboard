@@ -10,7 +10,7 @@ use PDO;
 use PDOException;
 use Throwable;
 
-/** CRUD voor teams en hun verwachte leden (team_expected_members). */
+/** CRUD voor teams (binnen een project, met één of meer klassen) en hun verwachte leden (team_expected_members). */
 final class TeamService
 {
     /** @param Closure(): PDO $db */
@@ -30,10 +30,13 @@ final class TeamService
         }
         $members = $pdo->prepare('SELECT github_identifier FROM team_expected_members WHERE team_id = :id ORDER BY github_identifier');
         $members->execute(['id' => $id]);
+        $ctx = $pdo->prepare('SELECT context_id FROM team_contexts WHERE team_id = :id ORDER BY context_id');
+        $ctx->execute(['id' => $id]);
 
         return [
             'id' => (int) $row['id'],
-            'contextId' => (int) $row['context_id'],
+            'projectId' => (int) $row['project_id'],
+            'contextIds' => array_map('intval', $ctx->fetchAll(PDO::FETCH_COLUMN)),
             'teamName' => $row['team_name'],
             'repoFullName' => $row['repo_full_name'],
             'expectedMembers' => $members->fetchAll(PDO::FETCH_COLUMN),
@@ -42,34 +45,39 @@ final class TeamService
     }
 
     /**
+     * @param list<int> $contextIds klassen van het team (deel van de klassen van het project)
      * @param list<string> $expected genormaliseerde identifiers
      * @return array<string, mixed>
      */
-    public function create(int $contextId, string $teamName, string $repo, array $expected): array
+    public function create(int $projectId, array $contextIds, string $teamName, string $repo, array $expected): array
     {
         $pdo = ($this->db)();
-        $exists = $pdo->prepare('SELECT 1 FROM academic_contexts WHERE id = :id');
-        $exists->execute(['id' => $contextId]);
+        $exists = $pdo->prepare('SELECT 1 FROM projects WHERE id = :id');
+        $exists->execute(['id' => $projectId]);
         if ($exists->fetchColumn() === false) {
-            throw new HttpException(422, 'Onbekende klas (contextId)');
+            throw new HttpException(422, 'Onbekend project (projectId)');
         }
 
         $pdo->beginTransaction();
         try {
-            $pdo->prepare('INSERT INTO teams (context_id, team_name, repo_full_name) VALUES (:c, :n, :r)')
-                ->execute(['c' => $contextId, 'n' => $teamName, 'r' => $repo]);
+            $this->assertContexts($projectId, $contextIds);
+            $pdo->prepare('INSERT INTO teams (project_id, team_name, repo_full_name) VALUES (:p, :n, :r)')
+                ->execute(['p' => $projectId, 'n' => $teamName, 'r' => $repo]);
             $id = (int) $pdo->lastInsertId();
+            $this->replaceContexts($id, $contextIds);
             $this->replaceExpected($id, $expected);
             $pdo->commit();
         } catch (Throwable $e) {
-            $pdo->rollBack();
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
             throw $this->translate($e);
         }
         return $this->find($id);
     }
 
     /**
-     * @param array{teamName?: string, repoFullName?: string, expectedMembers?: list<string>} $fields
+     * @param array{teamName?: string, repoFullName?: string, expectedMembers?: list<string>, contextIds?: list<int>} $fields
      * @return array<string, mixed>
      */
     public function update(int $id, array $fields): array
@@ -78,11 +86,16 @@ final class TeamService
         $oldRepo = null;
         $pdo->beginTransaction();
         try {
-            $lock = $pdo->prepare('SELECT repo_full_name FROM teams WHERE id = :id FOR UPDATE');
+            $lock = $pdo->prepare('SELECT project_id, repo_full_name FROM teams WHERE id = :id FOR UPDATE');
             $lock->execute(['id' => $id]);
-            $oldRepo = $lock->fetchColumn();
-            if ($oldRepo === false) {
+            $locked = $lock->fetch();
+            if ($locked === false) {
                 throw new HttpException(404, 'Team niet gevonden');
+            }
+            $oldRepo = $locked['repo_full_name'];
+            if (isset($fields['contextIds'])) {
+                $this->assertContexts((int) $locked['project_id'], $fields['contextIds']);
+                $this->replaceContexts($id, $fields['contextIds']);
             }
 
             if (isset($fields['teamName'])) {
@@ -104,7 +117,9 @@ final class TeamService
             }
             $pdo->commit();
         } catch (Throwable $e) {
-            $pdo->rollBack();
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
             throw $this->translate($e);
         }
 
@@ -126,6 +141,35 @@ final class TeamService
         // FK-cascade ruimt de gesyncte data en verwachte leden op
         $pdo->prepare('DELETE FROM teams WHERE id = :id')->execute(['id' => $id]);
         $this->forgetIfUnused((string) $repo);
+    }
+
+    /**
+     * Minimaal één klas, en alleen klassen die aan het project gekoppeld zijn.
+     *
+     * @param list<int> $contextIds
+     */
+    private function assertContexts(int $projectId, array $contextIds): void
+    {
+        if ($contextIds === []) {
+            throw new HttpException(422, 'Kies minimaal één klas voor het team');
+        }
+        $in = implode(',', array_map('intval', $contextIds));
+        $stmt = ($this->db)()->prepare("SELECT COUNT(*) FROM project_contexts WHERE project_id = :p AND context_id IN ({$in})");
+        $stmt->execute(['p' => $projectId]);
+        if ((int) $stmt->fetchColumn() !== count(array_unique($contextIds))) {
+            throw new HttpException(422, 'Een team kan alleen aan klassen van zijn project gekoppeld worden');
+        }
+    }
+
+    /** @param list<int> $contextIds */
+    private function replaceContexts(int $teamId, array $contextIds): void
+    {
+        $pdo = ($this->db)();
+        $pdo->prepare('DELETE FROM team_contexts WHERE team_id = :t')->execute(['t' => $teamId]);
+        $stmt = $pdo->prepare('INSERT IGNORE INTO team_contexts (team_id, context_id) VALUES (:t, :c)');
+        foreach ($contextIds as $c) {
+            $stmt->execute(['t' => $teamId, 'c' => $c]);
+        }
     }
 
     /** @param list<string> $expected */
@@ -155,7 +199,7 @@ final class TeamService
     private function translate(Throwable $e): Throwable
     {
         return ($e instanceof PDOException && ($e->errorInfo[1] ?? 0) === 1062)
-            ? new HttpException(409, 'Deze repository is al toegevoegd aan deze klas')
+            ? new HttpException(409, 'Deze repository is al toegevoegd aan dit project')
             : $e;
     }
 }

@@ -39,8 +39,8 @@ final class ContextService
     public function list(): array
     {
         $rows = ($this->db)()->query(
-            'SELECT c.*, COUNT(t.id) AS team_count
-             FROM academic_contexts c LEFT JOIN teams t ON t.context_id = c.id
+            'SELECT c.*, COUNT(tc.team_id) AS team_count
+             FROM academic_contexts c LEFT JOIN team_contexts tc ON tc.context_id = c.id
              GROUP BY c.id ORDER BY c.school_year DESC, c.course_code, c.class_name'
         )->fetchAll();
         return array_map(self::map(...), $rows);
@@ -50,7 +50,7 @@ final class ContextService
     public function find(int $id): array
     {
         $stmt = ($this->db)()->prepare(
-            'SELECT c.*, (SELECT COUNT(*) FROM teams t WHERE t.context_id = c.id) AS team_count
+            'SELECT c.*, (SELECT COUNT(*) FROM team_contexts tc WHERE tc.context_id = c.id) AS team_count
              FROM academic_contexts c WHERE c.id = :id'
         );
         $stmt->execute(['id' => $id]);

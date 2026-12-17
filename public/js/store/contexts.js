@@ -50,14 +50,8 @@ export async function create(body) {
 export async function update(id, body) {
   const { context } = await api.contexts.update(id, body);
   const i = contexts.list.findIndex(c => c.id === id);
-  if (i !== -1) contexts.list[i] = { ...contexts.list[i], ...context, teamCount: contexts.list[i].teamCount };
+  if (i !== -1) contexts.list[i] = { ...contexts.list[i], ...context };
   return context;
-}
-
-/** Past het aantal teams van de gekozen klas lokaal aan (voor de hint in de selector). */
-export function setTeamCount(id, count) {
-  const c = contexts.list.find(x => x.id === id);
-  if (c) c.teamCount = count;
 }
 
 export function reset() {

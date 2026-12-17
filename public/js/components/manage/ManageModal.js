@@ -13,7 +13,7 @@ export default {
   setup(props, { emit }) {
     const tab = ref(props.tab);
     return () => html`
-      <${Modal} title="Beheer" titleId="manageTitle" subtitle="Teams, studenten en JSON-import voor de gekozen klas." onClose=${() => emit('close')}>
+      <${Modal} title="Beheer" titleId="manageTitle" subtitle="Teams, studenten en JSON-import voor het gekozen project en de gekozen klas." onClose=${() => emit('close')}>
         <div class="tabs" role="tablist">
           ${TABS.map(([id, label]) => html`<button key=${id} type="button" role="tab" class=${`tab ${tab.value === id ? 'active' : ''}`}
             aria-selected=${tab.value === id ? 'true' : 'false'} onClick=${() => { tab.value = id; }}>${label}</button>`)}

@@ -1,6 +1,7 @@
 import { html } from '../../lib/vue.js';
 import { dashboard, setPeriod, startQueue } from '../../store/dashboard.js';
 import { selected } from '../../store/contexts.js';
+import { selected as selectedProject } from '../../store/projects.js';
 import { board, REFRESH_OPTIONS, setBoardPeriod, setShowMembers, setRefreshMinutes } from '../../store/board.js';
 import { formatTime } from '../../util/format.js';
 import { PERIODS } from '../../util/status.js';
@@ -35,12 +36,12 @@ export default {
     };
 
     return () => {
-      const ctx = selected.value;
+      const ctx = selected.value, project = selectedProject.value;
       return html`
         <header class="b-header">
           <div class="b-title">
             <h1>${ctx ? `Klas ${ctx.className}` : 'Klas'}</h1>
-            ${ctx ? html`<p>${ctx.courseCode} · ${ctx.schoolYear}</p>` : null}
+            ${ctx ? html`<p>${project ? `${project.name} · ` : ''}${ctx.courseCode} · ${ctx.schoolYear}</p>` : null}
           </div>
           <div class="b-controls">
             ${seg('Periode', PERIOD_BUTTONS, k => k === board.period, k => { setBoardPeriod(k); setPeriod(k, { remember: false }); })}

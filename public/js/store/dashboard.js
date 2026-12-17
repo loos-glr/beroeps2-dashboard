@@ -1,11 +1,12 @@
 import { reactive, computed, watch } from '../lib/vue.js';
 import { api, ApiError } from '../api.js';
-import { contexts, selected, update as updateContext, setTeamCount } from './contexts.js';
+import { contexts, selected, update as updateContext } from './contexts.js';
+import { projects, setTeamCount } from './projects.js';
 import { toast } from './ui.js';
 import { KEYS, read, write } from '../util/storage.js';
 import { PERIODS } from '../util/status.js';
 
-/** Dashboarddata van de gekozen klas (GET /contexts/{id}/dashboard). */
+/** Dashboarddata van de gekozen klas en het gekozen project (GET /contexts/{id}/dashboard?projectId=). */
 export const dashboard = reactive({
   teams: [],
   generatedAt: null,
@@ -44,17 +45,17 @@ export function clear() {
  * achtergrond ververst (startQueue). Alleen force/sync=true laat de server zelf synchroon synchroniseren.
  */
 export async function load({ force = false, sync = false } = {}) {
-  const id = contexts.selectedId;
-  if (!id) return clear();
+  const id = contexts.selectedId, projectId = projects.selectedId;
+  if (!id || !projectId) return clear();
   controller?.abort();
   const mine = (controller = new AbortController());
   dashboard.loading = true;
   dashboard.error = '';
   try {
-    const data = await api.contexts.dashboard(id, { force, sync: sync || force, period: dashboard.period, signal: mine.signal });
+    const data = await api.contexts.dashboard(id, projectId, { force, sync: sync || force, period: dashboard.period, signal: mine.signal });
     if (mine.signal.aborted) return;
     Object.assign(dashboard, { teams: data.teams, generatedAt: data.generatedAt, sync: data.sync, periodInfo: data.period, github: data.github, loaded: true });
-    setTeamCount(id, data.teams.length);
+    setTeamCount(projectId, id, data.teams.length);
     if (!data.github?.graphql) loadRateLimit();
     if (!sync && !force) startQueue(data.teams.filter(t => t.needsSync).map(t => t.id));
   } catch (err) {
@@ -79,14 +80,14 @@ export async function loadRateLimit() {
  */
 export async function startQueue(ids, { force = false, collaborators } = {}) {
   queueController?.abort();
-  const contextId = contexts.selectedId;
+  const contextId = contexts.selectedId, projectId = projects.selectedId;
   const period = dashboard.period;
   const mine = (queueController = new AbortController());
   Object.assign(dashboard.queue, { running: ids.length > 0, done: 0, total: ids.length, currentName: '', failed: 0 });
   if (!ids.length) return;
   if (force) dashboard.sync = { synced: 0, fromDb: dashboard.teams.length, failed: 0, cost: 0 };
 
-  const stale = () => mine.signal.aborted || contexts.selectedId !== contextId;
+  const stale = () => mine.signal.aborted || contexts.selectedId !== contextId || projects.selectedId !== projectId;
   try {
     for (const id of ids) {
       if (stale()) return;
@@ -98,7 +99,7 @@ export async function startQueue(ids, { force = false, collaborators } = {}) {
       dashboard.queue.currentName = team.teamName;
       dashboard.refreshingIds.push(id);
       try {
-        const res = await api.teams.refresh(id, period, { force, collaborators, signal: mine.signal });
+        const res = await api.teams.refresh(id, period, { force, collaborators, contextId, signal: mine.signal });
         if (stale()) return;
         replaceTeam(res.team);
         if (res.github) dashboard.github = res.github;
@@ -138,7 +139,7 @@ export async function refreshTeam(teamId) {
   if (dashboard.loading || dashboard.refreshingIds.includes(teamId)) return;
   dashboard.refreshingIds.push(teamId);
   try {
-    const res = await api.teams.refresh(teamId, dashboard.period);
+    const res = await api.teams.refresh(teamId, dashboard.period, { contextId: contexts.selectedId });
     replaceTeam(res.team);
     if (res.github) dashboard.github = res.github;
     if (res.sync) dashboard.sync = res.sync;
@@ -157,12 +158,12 @@ export function replaceTeam(team) {
   } else {
     dashboard.teams[i] = team;
   }
-  if (contexts.selectedId) setTeamCount(contexts.selectedId, dashboard.teams.length);
+  if (projects.selectedId) setTeamCount(projects.selectedId, contexts.selectedId, dashboard.teams.length);
 }
 
 export function removeTeam(teamId) {
   dashboard.teams = dashboard.teams.filter(t => t.id !== teamId);
-  if (contexts.selectedId) setTeamCount(contexts.selectedId, dashboard.teams.length);
+  if (projects.selectedId) setTeamCount(projects.selectedId, contexts.selectedId, dashboard.teams.length);
 }
 
 /** Werkt een student overal lokaal bij (naam, notities, studentnummer) zonder nieuwe GitHub-calls. */
@@ -209,8 +210,8 @@ export function saveSettings(patch, { reload = false } = {}) {
   }, 600);
 }
 
-// Nieuwe klas gekozen → dashboard van die klas laden
-watch(() => contexts.selectedId, id => (id ? load() : clear()));
+// Nieuwe klas of nieuw project gekozen → dashboard daarvan laden
+watch([() => contexts.selectedId, () => projects.selectedId], ([c, p]) => (c && p ? load() : clear()));
 
 /** Zoekt een team en het lid dat deze handle bevat (key verandert na samenvoegen, handles niet). */
 export function findMember(teamId, handle) {

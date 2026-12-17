@@ -85,7 +85,10 @@ $db = static fn () => $pdo;
 $logs = new C($db);
 $students = new StudentIdentityService($db);
 $pdo->exec("INSERT INTO academic_contexts (id, school_year, course_code, class_name) VALUES (1, '2026-2027', 'BEROEPS2', 'D2B'), (2, '2026-2027', 'BEROEPS2', 'D2C')");
-$pdo->exec("INSERT INTO teams (id, context_id, team_name, repo_full_name) VALUES (1, 1, 'Team A', 'o/a'), (2, 2, 'Team B', 'o/b')");
+$pdo->exec("INSERT INTO projects (id, school_year, course_code, name) VALUES (1, '2026-2027', 'BEROEPS2', 'Webshop')");
+$pdo->exec('INSERT INTO project_contexts (project_id, context_id) VALUES (1, 1), (1, 2)');
+$pdo->exec("INSERT INTO teams (id, project_id, team_name, repo_full_name) VALUES (1, 1, 'Team A', 'o/a'), (2, 1, 'Team B', 'o/b')");
+$pdo->exec('INSERT INTO team_contexts (team_id, context_id) VALUES (1, 1), (2, 2)');
 $now = new DateTimeImmutable('2026-11-10T23:30:00Z');     // 11 nov 00:30 lokaal
 
 echo "create · defaults en validatie\n";
@@ -121,12 +124,12 @@ check('toekomstige afspraak blijft open', [$r3['summaries']['students'][$sid]['o
 echo "update en delete\n";
 $open = $logs->create(1, ['studentId' => $sid, 'followUpDate' => '2026-11-01', 'noteText' => 'oud'], $now);
 check('verlopen afspraak is due', $open['summaries']['students'][$sid]['dueFollowUps'], 1);
-$u = $logs->update($open['log']['id'], ['isResolved' => true]);
+$u = $logs->update($open['log']['id'], ['isResolved' => true], $now);
 check('afronden: isResolved', $u['log']['isResolved'], true);
 check('afronden: due weer 0', $u['summaries']['students'][$sid]['dueFollowUps'], 0);
-$u = $logs->update($open['log']['id'], ['followUpDate' => null, 'noteText' => 'aangepast']);
+$u = $logs->update($open['log']['id'], ['followUpDate' => null, 'noteText' => 'aangepast'], $now);
 check('datum wissen + tekst wijzigen', [$u['log']['followUpDate'], $u['log']['noteText']], [null, 'aangepast']);
-$d = $logs->delete($open['log']['id']);
+$d = $logs->delete($open['log']['id'], $now);
 check('delete: log weg', count(array_filter($logs->list(1), static fn ($l) => $l['id'] === $open['log']['id'])), 0);
 try {
     $logs->update(99999, ['isResolved' => true]);

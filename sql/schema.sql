@@ -1,6 +1,6 @@
 -- BEROEPS2 dashboard · MariaDB-schema (InnoDB, utf8mb4_unicode_ci)
 -- Importeren in een lege database (Plesk: phpMyAdmin → Importeren). Idempotent.
--- Hiërarchie: Schooljaar → Vak → Klas (academic_contexts) → Teams → Studenten
+-- Hiërarchie: Schooljaar → Vak → Klas (academic_contexts); Project (vak + schooljaar) ↔ klassen; Teams → Project (+ klassen) → Studenten
 -- Alle DATETIMEs zijn UTC.
 
 SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -32,16 +32,46 @@ CREATE TABLE IF NOT EXISTS academic_contexts (
   UNIQUE KEY uq_context (school_year, course_code, class_name)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Project = een opdracht binnen een vak in een schooljaar; gekoppeld aan één of meer klassen van dat vak/jaar
+CREATE TABLE IF NOT EXISTS projects (
+  id          INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  school_year VARCHAR(9)   NOT NULL,                -- '2026-2027'
+  course_code VARCHAR(32)  NOT NULL,                -- 'BEROEPS2'
+  name        VARCHAR(100) NOT NULL,
+  created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_project (school_year, course_code, name)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS project_contexts (
+  project_id INT UNSIGNED NOT NULL,
+  context_id INT UNSIGNED NOT NULL,
+  PRIMARY KEY (project_id, context_id),
+  KEY idx_pc_context (context_id),
+  CONSTRAINT fk_pc_project FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE CASCADE,
+  CONSTRAINT fk_pc_context FOREIGN KEY (context_id) REFERENCES academic_contexts (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS teams (
   id             INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  context_id     INT UNSIGNED NOT NULL,
+  project_id     INT UNSIGNED NOT NULL,
   team_name      VARCHAR(255) NOT NULL,
   repo_full_name VARCHAR(201) NOT NULL,             -- 'owner/repo'
   created_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
-  UNIQUE KEY uq_team_repo (context_id, repo_full_name),
-  CONSTRAINT fk_teams_context FOREIGN KEY (context_id)
-    REFERENCES academic_contexts (id) ON DELETE CASCADE
+  UNIQUE KEY uq_team_project_repo (project_id, repo_full_name),
+  CONSTRAINT fk_teams_project FOREIGN KEY (project_id)
+    REFERENCES projects (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Klassen van een team (meer dan één bij een combiklas); altijd een deel van de klassen van het project
+CREATE TABLE IF NOT EXISTS team_contexts (
+  team_id    INT UNSIGNED NOT NULL,
+  context_id INT UNSIGNED NOT NULL,
+  PRIMARY KEY (team_id, context_id),
+  KEY idx_tc_context (context_id),
+  CONSTRAINT fk_tc_team    FOREIGN KEY (team_id)    REFERENCES teams (id) ON DELETE CASCADE,
+  CONSTRAINT fk_tc_context FOREIGN KEY (context_id) REFERENCES academic_contexts (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS students (
