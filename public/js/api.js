@@ -104,16 +104,22 @@ export const api = {
     list: () => get('contexts'),
     create: body => post('contexts', body),
     update: (id, body) => patch(`contexts/${id}`, body),
-    dashboard: (id, { force = false, period = 'all', sync = false, signal } = {}) =>
-      get(`contexts/${id}/dashboard`, { force: force ? 1 : 0, period, sync: sync ? 1 : 0 }, signal),
-    importJson: (id, payload, dryRun) => post(`contexts/${id}/import-json`, payload, { dryRun: dryRun ? 1 : 0 }),
+    dashboard: (id, projectId, { force = false, period = 'all', sync = false, signal } = {}) =>
+      get(`contexts/${id}/dashboard`, { projectId, force: force ? 1 : 0, period, sync: sync ? 1 : 0 }, signal),
+    importJson: (id, projectId, payload, dryRun) => post(`contexts/${id}/import-json`, payload, { projectId, dryRun: dryRun ? 1 : 0 }),
+  },
+  projects: {
+    list: () => get('projects'),
+    create: body => post('projects', body),
+    update: (id, body) => patch(`projects/${id}`, body),
+    remove: id => del(`projects/${id}`),
   },
   teams: {
     create: body => post('teams', body),
     update: (id, body) => patch(`teams/${id}`, body),
     remove: id => del(`teams/${id}`),
-    refresh: (id, period = 'all', { force = true, collaborators, signal } = {}) =>
-      post(`teams/${id}/refresh`, {}, { period, force: force ? 1 : 0, ...(collaborators === undefined ? {} : { collaborators: collaborators ? 1 : 0 }) }, signal),
+    refresh: (id, period = 'all', { force = true, collaborators, contextId, signal } = {}) =>
+      post(`teams/${id}/refresh`, {}, { period, contextId, force: force ? 1 : 0, ...(collaborators === undefined ? {} : { collaborators: collaborators ? 1 : 0 }) }, signal),
   },
   students: {
     list: (q = '') => get('students', { q }),
@@ -132,6 +138,6 @@ export const api = {
   },
   github: {
     rateLimit: () => get('github/rate-limit'),
-    collaboratorRepos: contextId => get('github/collaborator-repos', { contextId }),
+    collaboratorRepos: projectId => get('github/collaborator-repos', { projectId }),
   },
 };

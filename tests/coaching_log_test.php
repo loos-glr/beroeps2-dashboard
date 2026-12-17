@@ -85,7 +85,10 @@ $db = static fn () => $pdo;
 $logs = new C($db);
 $students = new StudentIdentityService($db);
 $pdo->exec("INSERT INTO academic_contexts (id, school_year, course_code, class_name) VALUES (1, '2026-2027', 'BEROEPS2', 'D2B'), (2, '2026-2027', 'BEROEPS2', 'D2C')");
-$pdo->exec("INSERT INTO teams (id, context_id, team_name, repo_full_name) VALUES (1, 1, 'Team A', 'o/a'), (2, 2, 'Team B', 'o/b')");
+$pdo->exec("INSERT INTO projects (id, school_year, course_code, name) VALUES (1, '2026-2027', 'BEROEPS2', 'Webshop')");
+$pdo->exec('INSERT INTO project_contexts (project_id, context_id) VALUES (1, 1), (1, 2)');
+$pdo->exec("INSERT INTO teams (id, project_id, team_name, repo_full_name) VALUES (1, 1, 'Team A', 'o/a'), (2, 1, 'Team B', 'o/b')");
+$pdo->exec('INSERT INTO team_contexts (team_id, context_id) VALUES (1, 1), (2, 2)');
 $now = new DateTimeImmutable('2026-11-10T23:30:00Z');     // 11 nov 00:30 lokaal
 
 echo "create · defaults en validatie\n";

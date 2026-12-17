@@ -74,7 +74,7 @@ final class CoachingLogService
 
         $teamId = $input['teamId'] ?? null;
         if ($teamId !== null) {
-            $q = $pdo->prepare('SELECT 1 FROM teams WHERE id = :t AND context_id = :c');
+            $q = $pdo->prepare('SELECT 1 FROM team_contexts WHERE team_id = :t AND context_id = :c');
             $q->execute(['t' => $teamId, 'c' => $contextId]);
             if ($q->fetchColumn() === false) {
                 throw new HttpException(422, 'Team hoort niet bij deze klas');

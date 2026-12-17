@@ -217,11 +217,11 @@ final class MigrationService
      * @param array{format: string, teams: list<array<string, mixed>>, groups: list<array<string, mixed>>, warnings: list<array<string, mixed>>} $plan
      * @return array<string, mixed>
      */
-    public function import(int $contextId, array $plan, bool $dryRun): array
+    public function import(int $contextId, int $projectId, array $plan, bool $dryRun): array
     {
         for ($attempt = 1;; $attempt++) {
             try {
-                return $this->importOnce($contextId, $plan, $dryRun);
+                return $this->importOnce($contextId, $projectId, $plan, $dryRun);
             } catch (PDOException $e) {
                 $code = $e->errorInfo[1] ?? 0;
                 if ($code === 1213 && $attempt < 2) {      // deadlock: één keer opnieuw
@@ -235,7 +235,7 @@ final class MigrationService
     }
 
     /** @return array<string, mixed> */
-    private function importOnce(int $contextId, array $plan, bool $dryRun): array
+    private function importOnce(int $contextId, int $projectId, array $plan, bool $dryRun): array
     {
         $pdo = ($this->db)();
         $warnings = $plan['warnings'];
@@ -255,22 +255,28 @@ final class MigrationService
             if ($lock->fetchColumn() === false) {
                 throw new HttpException(404, 'Klas niet gevonden');
             }
+            $link = $pdo->prepare('SELECT 1 FROM project_contexts WHERE project_id = :p AND context_id = :c FOR UPDATE');
+            $link->execute(['p' => $projectId, 'c' => $contextId]);
+            if ($link->fetchColumn() === false) {
+                throw new HttpException(404, 'Project niet gevonden voor deze klas');
+            }
 
             /* --- Teams --- */
-            $existing = $pdo->prepare('SELECT id, team_name, repo_full_name FROM teams WHERE context_id = :c FOR UPDATE');
-            $existing->execute(['c' => $contextId]);
+            $existing = $pdo->prepare('SELECT id, team_name, repo_full_name FROM teams WHERE project_id = :p FOR UPDATE');
+            $existing->execute(['p' => $projectId]);
             $byRepo = [];
             foreach ($existing->fetchAll() as $r) {
                 $byRepo[mb_strtolower($r['repo_full_name'])] = $r;
             }
-            $insTeam = $pdo->prepare('INSERT INTO teams (context_id, team_name, repo_full_name) VALUES (:c, :n, :r)');
+            $insTeam = $pdo->prepare('INSERT INTO teams (project_id, team_name, repo_full_name) VALUES (:p, :n, :r)');
+            $insCtx = $pdo->prepare('INSERT IGNORE INTO team_contexts (team_id, context_id) VALUES (:t, :c)');
             $updTeam = $pdo->prepare('UPDATE teams SET team_name = :n WHERE id = :id');
             $insExp = $pdo->prepare('INSERT IGNORE INTO team_expected_members (team_id, github_identifier) VALUES (:t, :g)');
 
             foreach ($plan['teams'] as $t) {
                 $row = $byRepo[mb_strtolower($t['repo'])] ?? null;
                 if ($row === null) {
-                    $insTeam->execute(['c' => $contextId, 'n' => $t['name'], 'r' => $t['repo']]);
+                    $insTeam->execute(['p' => $projectId, 'n' => $t['name'], 'r' => $t['repo']]);
                     $teamId = (int) $pdo->lastInsertId();
                     $action = 'created';
                     $s['teamsCreated']++;
@@ -285,6 +291,7 @@ final class MigrationService
                         $s['teamsUnchanged']++;
                     }
                 }
+                $insCtx->execute(['t' => $teamId, 'c' => $contextId]);   // bestaand team uit het project: ook in deze klas tonen
                 foreach ($t['expected'] as $handle) {
                     $insExp->execute(['t' => $teamId, 'g' => $handle]);
                     $s['expectedMembersAdded'] += $insExp->rowCount();
@@ -312,6 +319,7 @@ final class MigrationService
         return [
             'dryRun' => $dryRun,
             'contextId' => $contextId,
+            'projectId' => $projectId,
             'format' => $plan['format'],
             'summary' => $s,
             'teams' => $teamRows,

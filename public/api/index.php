@@ -10,6 +10,7 @@ use App\Controllers\ContextController;
 use App\Controllers\ExcludedAccountController;
 use App\Controllers\GitHubController;
 use App\Controllers\HealthController;
+use App\Controllers\ProjectController;
 use App\Controllers\StudentController;
 use App\Controllers\TeamController;
 use App\Database\Database;
@@ -21,6 +22,7 @@ use App\Services\ExcludedAccountService;
 use App\Services\GitHubClientService;
 use App\Services\GitHubGraphQLService;
 use App\Services\MigrationService;
+use App\Services\ProjectService;
 use App\Services\StudentIdentityService;
 use App\Services\TeamAnalyticsService;
 use App\Services\TeamService;
@@ -43,6 +45,8 @@ $coachingLogs = new CoachingLogService($db);
 $excluded = new ExcludedAccountService($db, $config);
 $analytics = new TeamAnalyticsService($db, $github, $graphql, $config, $coachingLogs, $excluded);
 $contextController = new ContextController($contexts, $analytics, new MigrationService($db));
+$projectService = new ProjectService($db, $github);
+$projectController = new ProjectController($projectService);
 $teamController = new TeamController(new TeamService($db, $github), $analytics);
 $studentController = new StudentController(new StudentIdentityService($db));
 $githubController = new GitHubController($github, $db);
@@ -62,6 +66,11 @@ $router->add('POST', '/contexts', fn (Request $r) => $contextController->store($
 $router->add('PATCH', '/contexts/{id}', fn (Request $r) => $contextController->update($r));
 $router->add('POST', '/contexts/{id}/import-json', fn (Request $r) => $contextController->importJson($r));
 $router->add('GET', '/contexts/{id}/dashboard', fn (Request $r) => $contextController->dashboard($r));
+
+$router->add('GET', '/projects', fn () => $projectController->index());
+$router->add('POST', '/projects', fn (Request $r) => $projectController->store($r));
+$router->add('PATCH', '/projects/{id}', fn (Request $r) => $projectController->update($r));
+$router->add('DELETE', '/projects/{id}', fn (Request $r) => $projectController->destroy($r));
 
 $router->add('POST', '/teams', fn (Request $r) => $teamController->store($r));
 $router->add('PATCH', '/teams/{id}', fn (Request $r) => $teamController->update($r));

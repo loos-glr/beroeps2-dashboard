@@ -1,6 +1,7 @@
-import { html, ref } from '../../lib/vue.js';
+import { html, ref, computed } from '../../lib/vue.js';
 import { api } from '../../api.js';
-import { contexts } from '../../store/contexts.js';
+import { contexts, selected as selectedContext } from '../../store/contexts.js';
+import { projects, selected as selectedProject, load as loadProjects } from '../../store/projects.js';
 import { dashboard, replaceTeam, removeTeam } from '../../store/dashboard.js';
 import { toast, openModal } from '../../store/ui.js';
 import { cleanRepoPath, parseHandleList } from '../../util/links.js';
@@ -18,12 +19,25 @@ export default {
     const repos = ref(null);          // null = niet gezocht
     const discoverState = ref({ busy: false, error: '', needsToken: false });
     const toDelete = ref(null);
+    const alsoIn = ref(new Set());     // extra klassen (combiteam) naast de gekozen klas
+
+    const otherClasses = computed(() => (selectedProject.value?.contextIds ?? [])
+      .filter(id => id !== contexts.selectedId)
+      .map(id => contexts.list.find(c => c.id === id)).filter(Boolean));
+    const refreshCounts = () => loadProjects().catch(() => {});   // teamaantallen in de projectkeuze
+    function toggleAlso(id, on) {
+      const next = new Set(alsoIn.value);
+      if (on) next.add(id); else next.delete(id);
+      alsoIn.value = next;
+    }
 
     /** Team aanmaken en alleen dat team meteen laten ophalen (geen volledige herlaad). */
-    async function createTeam(teamName, repoFullName, expectedMembers = []) {
-      const { team } = await api.teams.create({ contextId: contexts.selectedId, teamName, repoFullName, expectedMembers });
+    async function createTeam(teamName, repoFullName, expectedMembers = [], extraContextIds = []) {
+      const contextIds = [contexts.selectedId, ...(extraContextIds)];
+      const { team } = await api.teams.create({ projectId: projects.selectedId, contextIds, teamName, repoFullName, expectedMembers });
+      refreshCounts();
       try {
-        const res = await api.teams.refresh(team.id);
+        const res = await api.teams.refresh(team.id, 'all', { contextId: contexts.selectedId });
         replaceTeam(res.team);
         if (res.github) dashboard.github = res.github;
       } catch (err) {
@@ -40,8 +54,8 @@ export default {
       if (!/^[^/\s]+\/[^/\s]+$/.test(path)) { formError.value = 'Voer een geldige repository in: "eigenaar/repo-naam" of een GitHub-URL.'; return; }
       formError.value = '';
       try {
-        await createTeam(name.value.trim() || path, path, parseHandleList(expected.value));
-        name.value = ''; repo.value = ''; expected.value = '';
+        await createTeam(name.value.trim() || path, path, parseHandleList(expected.value), [...alsoIn.value]);
+        name.value = ''; repo.value = ''; expected.value = ''; alsoIn.value = new Set();
         toast('Team toegevoegd.', 'ok', 2500);
       } catch (err) {
         formError.value = err.message;
@@ -51,7 +65,7 @@ export default {
     async function discover() {
       discoverState.value = { busy: true, error: '', needsToken: false };
       try {
-        repos.value = (await api.github.collaboratorRepos(contexts.selectedId)).repos;
+        repos.value = (await api.github.collaboratorRepos(projects.selectedId)).repos;
         discoverState.value = { busy: false, error: '', needsToken: false };
       } catch (err) {
         repos.value = null;
@@ -72,6 +86,7 @@ export default {
       try {
         await api.teams.remove(t.id);
         removeTeam(t.id);
+        refreshCounts();
         if (repos.value) repos.value.forEach(r => { if (r.teamId === t.id) r.teamId = null; });
         toast('Team verwijderd.', 'ok', 2500);
       } catch (err) {
@@ -107,11 +122,16 @@ export default {
             <button type="submit" class="btn btn-primary"><${Icon} name="plus" />Toevoegen</button>
           </div>
           <input class="input mono expected-input" placeholder="Verwachte leden (optioneel, komma-gescheiden)" aria-label="Verwachte leden" value=${expected.value} onInput=${e => { expected.value = e.target.value; }} />
+          ${otherClasses.value.length ? html`
+            <div class="check-list also-in"><span class="help">Combiteam, ook in klas:</span>
+              ${otherClasses.value.map(c => html`<label key=${c.id}><input type="checkbox" checked=${alsoIn.value.has(c.id)}
+                onChange=${e => toggleAlso(c.id, e.target.checked)} />${c.className}</label>`)}
+            </div>` : null}
           ${formError.value ? html`<p class="help msg-bad" role="alert">${formError.value}</p>` : null}
         </form>
 
         <div>
-          <h3 class="section-title">Teams in deze klas (${dashboard.teams.length})</h3>
+          <h3 class="section-title">Teams in ${selectedProject.value?.name ?? 'dit project'} · ${selectedContext.value?.className ?? ''} (${dashboard.teams.length})</h3>
           <div class="team-list">
             ${dashboard.teams.length ? dashboard.teams.map(t => html`
               <div key=${t.id} class="row">
@@ -120,11 +140,11 @@ export default {
                   <button type="button" class="btn btn-ghost btn-sm" onClick=${() => openModal('team', { teamId: t.id })}>Wijzigen</button>
                   <button type="button" class="btn btn-ghost btn-sm btn-danger" onClick=${() => { toDelete.value = t; }}>Verwijderen</button>
                 </div>
-              </div>`) : html`<div class="empty">Nog geen teams.</div>`}
+              </div>`) : html`<div class="empty">Nog geen teams in dit project voor deze klas.</div>`}
           </div>
         </div>
         ${toDelete.value ? html`<${ConfirmDialog} danger=${true} title="Team verwijderen?" confirmLabel="Verwijderen"
-          message=${`${toDelete.value.teamName} (${toDelete.value.repo}) wordt uit deze klas verwijderd. Studenten en notities blijven bewaard.`}
+          message=${`${toDelete.value.teamName} (${toDelete.value.repo}) wordt uit dit project verwijderd (ook uit andere klassen waaraan het gekoppeld is). Studenten en notities blijven bewaard.`}
           onConfirm=${confirmDelete} onCancel=${() => { toDelete.value = null; }} />` : null}
       </div>`;
   },

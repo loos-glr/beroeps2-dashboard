@@ -56,8 +56,9 @@ final class ContextController
         if ($force === '1' && $sync === '0') {
             throw new HttpException(422, "Parameters 'force=1' en 'sync=0' sluiten elkaar uit");
         }
+        $projectId = Validate::int($request->query, 'projectId', 1, 4294967295, true);
         return $this->analytics->getContextDashboardData(
-            $request->intParam('id'), $force === '1', $this->period($request), $sync === '1'
+            $request->intParam('id'), $projectId, $force === '1', $this->period($request), $sync === '1'
         );
     }
 
@@ -80,8 +81,9 @@ final class ContextController
         if ($request->bodyBytes() > MigrationService::MAX_BODY_BYTES) {
             throw new HttpException(413, 'Importbestand is te groot (max 1 MiB)');
         }
+        $projectId = Validate::int($request->query, 'projectId', 1, 4294967295, true);
         $plan = MigrationService::parse($request->json());
-        return $this->migration->import($request->intParam('id'), $plan, $dryRun === '1');
+        return $this->migration->import($request->intParam('id'), $projectId, $plan, $dryRun === '1');
     }
 
     /**
@@ -92,19 +94,12 @@ final class ContextController
     {
         $cols = [];
 
-        $year = Validate::string($body, 'schoolYear', 9, 9, $required);
+        $year = Validate::schoolYear($body, $required);
         if ($year !== null) {
-            if (preg_match('/^(\d{4})-(\d{4})$/', $year, $m) !== 1 || (int) $m[2] !== (int) $m[1] + 1) {
-                throw new HttpException(422, "Veld 'schoolYear' moet de vorm 2026-2027 hebben");
-            }
             $cols['school_year'] = $year;
         }
-        $course = Validate::string($body, 'courseCode', 1, 32, $required);
+        $course = Validate::courseCode($body, $required);
         if ($course !== null) {
-            $course = mb_strtoupper($course);
-            if (preg_match('/^[A-Z0-9_-]{1,32}$/', $course) !== 1) {
-                throw new HttpException(422, "Veld 'courseCode' mag alleen letters, cijfers, - en _ bevatten");
-            }
             $cols['course_code'] = $course;
         }
         $class = Validate::string($body, 'className', 1, 16, $required);

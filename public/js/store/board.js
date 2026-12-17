@@ -1,6 +1,7 @@
 import { reactive, computed } from '../lib/vue.js';
 import { dashboard, startQueue } from './dashboard.js';
 import { contexts } from './contexts.js';
+import { projects } from './projects.js';
 import { KEYS, read, write, readJson } from '../util/storage.js';
 import { PERIODS } from '../util/status.js';
 
@@ -12,7 +13,7 @@ export const board = reactive({
   showMembers: read(KEYS.BOARD_MEMBERS) === 'members',
   refreshMinutes: REFRESH_CHOICES.includes(Number(storedRefresh)) ? Number(storedRefresh) : 3,
   period: PERIODS.some(p => p.key === read(KEYS.BOARD_PERIOD)) ? read(KEYS.BOARD_PERIOD) : 'today',
-  goals: readJson(KEYS.BOARD_GOALS, {}) ?? {},   // { [contextId]: { [period]: { commits?, prs? } } } (alleen afwijkingen)
+  goals: readJson(KEYS.BOARD_GOALS, {}) ?? {},   // { ['<klas>:<project>']: { [period]: { commits?, prs? } } } (alleen afwijkingen)
   lastRunAt: Date.now(),
   paused: false,                                 // auto-verversen wacht op de GitHub-limiet
 });
@@ -124,7 +125,9 @@ export const classStats = computed(() => {
   return k;
 });
 
-export const classGoals = computed(() => goalsFor(contexts.selectedId, dashboard.period, classStats.value.teams));
+/** Sleutel voor de streefdoelen: een klas heeft per project eigen doelen. */
+export const goalKey = computed(() => `${contexts.selectedId}:${projects.selectedId}`);
+export const classGoals = computed(() => goalsFor(goalKey.value, dashboard.period, classStats.value.teams));
 
 /* ===== Auto-verversen ===== */
 

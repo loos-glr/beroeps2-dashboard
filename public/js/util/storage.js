@@ -3,6 +3,7 @@
 export const KEYS = {
   GH_TOKEN: 'glr_gh_token',
   CONTEXT_ID: 'glr_b2_context_id',
+  PROJECT_BY_CONTEXT: 'glr_b2_project_by_context',   // { [contextId]: projectId }
   ONLY_ATTENTION: 'glr_b2_only_attention',
   PERIOD: 'glr_b2_period',
   BOARD_MEMBERS: 'glr_b2_board_members',

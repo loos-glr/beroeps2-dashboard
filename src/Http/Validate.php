@@ -80,4 +80,50 @@ final class Validate
         }
         return $value;
     }
+
+    /** Schooljaar 'YYYY-YYYY' (tweede jaar = eerste + 1). Afwezig en niet verplicht → null. @param array<string, mixed> $body */
+    public static function schoolYear(array $body, bool $required): ?string
+    {
+        $year = self::string($body, 'schoolYear', 9, 9, $required);
+        if ($year !== null && (preg_match('/^(\d{4})-(\d{4})$/', $year, $m) !== 1 || (int) $m[2] !== (int) $m[1] + 1)) {
+            throw new HttpException(422, "Veld 'schoolYear' moet de vorm 2026-2027 hebben");
+        }
+        return $year;
+    }
+
+    /** Vakcode in hoofdletters. Afwezig en niet verplicht → null. @param array<string, mixed> $body */
+    public static function courseCode(array $body, bool $required): ?string
+    {
+        $course = self::string($body, 'courseCode', 1, 32, $required);
+        if ($course === null) {
+            return null;
+        }
+        $course = mb_strtoupper($course);
+        if (preg_match('/^[A-Z0-9_-]{1,32}$/', $course) !== 1) {
+            throw new HttpException(422, "Veld 'courseCode' mag alleen letters, cijfers, - en _ bevatten");
+        }
+        return $course;
+    }
+
+    /**
+     * Lijst van positieve id's (uniek). Afwezig → null.
+     *
+     * @param array<string, mixed> $body
+     * @return list<int>|null
+     */
+    public static function idList(array $body, string $key, int $maxItems): ?array
+    {
+        $list = self::list($body, $key, $maxItems);
+        if ($list === null) {
+            return null;
+        }
+        $ids = [];
+        foreach ($list as $v) {
+            if (!is_int($v) || $v < 1 || $v > 4294967295) {
+                throw new HttpException(422, "Veld '{$key}' mag alleen positieve id's bevatten");
+            }
+            $ids[$v] = $v;
+        }
+        return array_values($ids);
+    }
 }

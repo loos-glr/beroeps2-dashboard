@@ -24,12 +24,13 @@ final class TeamController
     public function store(Request $request): never
     {
         $body = $request->json();
-        $contextId = Validate::int($body, 'contextId', 1, 4294967295, true);
+        $projectId = Validate::int($body, 'projectId', 1, 4294967295, true);
+        $contextIds = Validate::idList($body, 'contextIds', 50) ?? [];
         $name = Validate::string($body, 'teamName', 1, 255);
         $repo = $this->repo($body, true);
         $expected = $this->expected($body) ?? [];
 
-        JsonResponse::send(['team' => $this->teams->create($contextId, $name, $repo, $expected)], 201);
+        JsonResponse::send(['team' => $this->teams->create($projectId, $contextIds, $name, $repo, $expected)], 201);
     }
 
     /** @return array<string, mixed> */
@@ -40,6 +41,7 @@ final class TeamController
             'teamName' => Validate::string($body, 'teamName', 1, 255, false),
             'repoFullName' => $this->repo($body, false),
             'expectedMembers' => $this->expected($body),
+            'contextIds' => Validate::idList($body, 'contextIds', 50),
         ], static fn ($v) => $v !== null);
 
         return ['team' => $this->teams->update($request->intParam('id'), $fields)];
@@ -68,7 +70,10 @@ final class TeamController
         if ($collabs !== null && $collabs !== '0' && $collabs !== '1') {
             throw new HttpException(422, "Parameter 'collaborators' moet 0 of 1 zijn");
         }
-        return $this->analytics->getTeamDashboardData($request->intParam('id'), $force === '1', $period, $collabs === null ? null : $collabs === '1');
+        $contextId = Validate::int($request->query, 'contextId', 1, 4294967295);
+        return $this->analytics->getTeamDashboardData(
+            $request->intParam('id'), $force === '1', $period, $collabs === null ? null : $collabs === '1', $contextId
+        );
     }
 
     /** @param array<string, mixed> $body */

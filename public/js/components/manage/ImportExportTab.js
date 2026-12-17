@@ -1,6 +1,7 @@
 import { html, ref, watch } from '../../lib/vue.js';
 import { api } from '../../api.js';
 import { contexts, selected } from '../../store/contexts.js';
+import { projects, selected as selectedProject } from '../../store/projects.js';
 import { dashboard, load } from '../../store/dashboard.js';
 import { toast } from '../../store/ui.js';
 import { readLegacyConfig, clearLegacyConfig } from '../../util/storage.js';
@@ -25,12 +26,12 @@ export default {
     const fromLegacy = ref(false);
 
     const reset = () => { payload.value = null; source.value = ''; preview.value = null; error.value = ''; done.value = false; fromLegacy.value = false; };
-    watch(() => contexts.selectedId, reset);   // een preview hoort bij één klas
+    watch([() => contexts.selectedId, () => projects.selectedId], reset);   // een preview hoort bij één klas en project
 
     async function runPreview() {
       busy.value = true; error.value = ''; preview.value = null;
       try {
-        preview.value = await api.contexts.importJson(contexts.selectedId, payload.value, true);
+        preview.value = await api.contexts.importJson(contexts.selectedId, projects.selectedId, payload.value, true);
       } catch (err) {
         error.value = err.message;
       } finally {
@@ -65,7 +66,7 @@ export default {
     async function commit() {
       busy.value = true; error.value = '';
       try {
-        await api.contexts.importJson(contexts.selectedId, payload.value, false);
+        await api.contexts.importJson(contexts.selectedId, projects.selectedId, payload.value, false);
         toast('Import voltooid.', 'ok');
         const wasLegacy = fromLegacy.value;
         reset();
@@ -79,17 +80,17 @@ export default {
     }
 
     function exportClass() {
-      const ctx = selected.value;
+      const ctx = selected.value, project = selectedProject.value;
       const aliases = {};
       for (const t of dashboard.teams) {
         for (const m of t.members) {
           if (m.student) (m.linkedHandles.length ? m.linkedHandles : m.handles).forEach(h => { aliases[h.toLowerCase()] = m.student.fullName; });
         }
       }
-      downloadJson(`beroeps2-${ctx.schoolYear}-${ctx.courseCode}-${ctx.className}.json`, {
+      downloadJson(`beroeps2-${ctx.schoolYear}-${ctx.courseCode}-${project.name}-${ctx.className}.json`.replace(/\s+/g, '-'), {
         version: 2,
         exportedAt: new Date().toISOString(),
-        context: { schoolYear: ctx.schoolYear, courseCode: ctx.courseCode, className: ctx.className },
+        context: { schoolYear: ctx.schoolYear, courseCode: ctx.courseCode, className: ctx.className, projectName: project.name },
         teams: dashboard.teams.map(t => ({ name: t.teamName, repo: t.repo, expectedMembers: t.expectedMembers ?? [] })),
         aliases,
       });
@@ -102,18 +103,18 @@ export default {
         ${rows.map(render)}</details>` : null;
 
     return () => {
-      const ctx = selected.value;
+      const ctx = selected.value, project = selectedProject.value;
       const s = preview.value?.summary;
       return html`
         <div class="modal-body">
           <div class="callout">
             <div class="callout-row">
-              <div><h3>Importeren in</h3><p><strong>${ctx.schoolYear} · ${ctx.courseCode} · ${ctx.className}</strong></p></div>
+              <div><h3>Importeren in</h3><p><strong>${ctx.schoolYear} · ${ctx.courseCode} · ${project.name} · ${ctx.className}</strong></p></div>
               <label class="btn btn-sm file-btn"><${Icon} name="upload" />Kies .json
                 <input type="file" accept=".json,application/json" class="sr-only" onChange=${chooseFile} /></label>
             </div>
             ${legacy && !done.value ? html`<p class="help legacy-hint">Gevonden in deze browser: ${legacy.teams} teams, ${legacy.aliases} studentnamen uit het oude dashboard.
-              <button type="button" class="btn btn-sm" onClick=${useLegacy}>Importeer in deze klas</button></p>` : null}
+              <button type="button" class="btn btn-sm" onClick=${useLegacy}>Importeer in dit project</button></p>` : null}
           </div>
 
           ${error.value ? html`<p class="msg-bad" role="alert">${error.value}</p>` : null}
@@ -143,7 +144,7 @@ export default {
 
           <div>
             <h3 class="section-title">Back-up</h3>
-            <button type="button" class="btn" onClick=${exportClass}><${Icon} name="download" />Exporteer huidige klas als .JSON</button>
+            <button type="button" class="btn" onClick=${exportClass}><${Icon} name="download" />Exporteer huidig project (deze klas) als .JSON</button>
           </div>
         </div>`;
     };

@@ -20,6 +20,7 @@ public/           Document root (Plesk: httpdocs/public)
 src/              PHP 8.3 classes (namespace App\): Config, Database, Auth, Http, Controllers, Services
 sql/schema.sql    MariaDB-installatiescript (volledige eindstand)
 sql/migration_step5.sql  Upgrade van een bestaande database naar Stap 5 (idempotent)
+sql/migration_projects.sql  Upgrade naar projecten (teams per project i.p.v. per klas, idempotent)
 bin/ dev/         CLI-hulpscript (wachtwoordhash) en router voor `php -S`
 .env.example      Configuratiesjabloon (kopieer naar .env)
 ```
@@ -46,6 +47,21 @@ Conventies (voor wie React kent):
 - **Nooit** `innerHTML`/`v-html` of inline `style="…"`: de CSP (`script-src 'self'`, geen `unsafe-eval`) staat dat niet toe
   en CI controleert het. Dynamische breedtes lopen via `style=${{ width }}` (CSSOM).
 - Externe links gaan via `ExtLink` (alleen `https://github.com/`).
+
+## Jaargang, vak, klas, project en team
+
+Hiërarchie: **schooljaar → vak → klas** (`academic_contexts`), met daarnaast **projecten** (`projects`: schooljaar + vak + naam)
+en **teams** (`teams`: horen bij één project).
+
+- Een project is gekoppeld aan één of meer klassen van hetzelfde vak en schooljaar (`project_contexts`). Volgend schooljaar
+  maak je voor dezelfde klas en hetzelfde vak nieuwe projecten; de jaargang zit dus in zowel klas als project.
+- Een team hoort bij één of meer klassen van zijn project (`team_contexts`). Normaal is dat één klas; bij een **combiklas**
+  kan een team in meerdere klassen staan (pill *Combi: D2A + D2B* op de teamkaart) en is het in elk van die klassen zichtbaar.
+- Dezelfde repo mag in verschillende projecten voorkomen, maar niet twee keer in één project.
+- Bovenin kies je schooljaar → vak → klas → **project**; het gekozen project wordt per klas onthouden. Sprintstart, cache en
+  inactiviteitsdrempel en het lesronde-logboek blijven per **klas**; de streefdoelen op het digibord gelden per klas én project.
+- Een klas loskoppelen van een project kan niet zolang er teams zijn die alleen aan die klas hangen. Een project verwijderen
+  verwijdert ook zijn teams (studenten en logboek blijven bewaard).
 
 ## Digibord / klas-modus
 
@@ -80,7 +96,8 @@ De vendor-bestanden (`public/js/vendor/`) staan in git; er is geen installatiest
 
 Poort bezet? Zet `APP_PORT` / `PMA_PORT` in `.env` of de shell.
 `sql/schema.sql` wordt bij de eerste start automatisch geladen. Opnieuw beginnen: `docker compose down -v`.
-Bestaand volume bijwerken: `docker compose exec -T db mariadb -uroot -proot_secret glr_beroeps2 < sql/migration_step5.sql`.
+Bestaand volume bijwerken: `docker compose exec -T db mariadb -uroot -proot_secret glr_beroeps2 < sql/migration_step5.sql`
+en daarna `... < sql/migration_projects.sql` (zie hieronder).
 Standaard inlogwachtwoord: `glr-docent-2026` (overschrijf met `APP_SHARED_PASSWORD`).
 Tests in de container: `docker compose exec -T app php tests/merge_test.php` en `... tests/import_test.php`.
 
@@ -96,7 +113,10 @@ php -S localhost:8000 -t public dev/router.php
 ## Backend & Plesk-installatie
 
 1. Domein op **PHP 8.3** zetten; document root → `httpdocs/public`, repo in `httpdocs`.
-2. MariaDB-database + gebruiker aanmaken en `sql/schema.sql` importeren (phpMyAdmin). Bestaande installatie? Importeer `sql/migration_step5.sql` en `sql/migration_excluded_accounts.sql`.
+2. MariaDB-database + gebruiker aanmaken en `sql/schema.sql` importeren (phpMyAdmin). Bestaande installatie? Importeer `sql/migration_step5.sql`, `sql/migration_excluded_accounts.sql` en `sql/migration_projects.sql`.
+   De projectenmigratie maakt per schooljaar+vak één project (naam = vakcode) met alle bestaande klassen en laat elk team in zijn
+   klas staan. Staat dezelfde repo in twee klassen van hetzelfde jaar en vak, dan stopt ze met een melding vóórdat er iets verandert
+   (controlequery bovenin het bestand). Maak vooraf een back-up.
 3. `.env.example` kopiëren naar `.env` (buiten de document root) en invullen:
    DB-gegevens, `GITHUB_TOKEN`, `TEACHER_GITHUB_USERNAME`, `APP_SHARED_PASSWORD`.
 4. Eerste docent (optioneel): `php bin/hash-password.php` en de INSERT uit `schema.sql` gebruiken.
@@ -116,13 +136,14 @@ header `X-CSRF-Token`. Microsoft SSO: `AuthService::handleMicrosoftCallback()` i
 | --- | --- |
 | `GET /health`, `GET /auth/me`, `POST /auth/login` (`{email?, password}`), `POST /auth/logout` | Status en sessie |
 | `GET /contexts`, `POST /contexts`, `PATCH /contexts/{id}` | Klassen (schooljaar + vak + klas), drempel, cache-TTL en `sprintStartDate` |
-| `POST /contexts/{id}/import-json?dryRun=0\|1` | POC-export (`teams` + `aliases`, v1 of v2) idempotent importeren; `dryRun=1` rolt terug |
-| `GET /contexts/{id}/dashboard?force=0\|1&period=all\|sprint\|7days\|today&sync=0\|1` | Alle teams, studenten en KPI's van een klas. Standaard `sync=0`: alleen uit de database (geen GitHub-calls); elk team heeft `needsSync`, `coaching` en per lid `coaching`. `force=1` synct synchroon |
-| `POST /teams`, `PATCH /teams/{id}`, `DELETE /teams/{id}`, `POST /teams/{id}/refresh?period=&force=0\|1` | Teams en verwachte leden |
+| `GET /projects`, `POST /projects` (`{schoolYear, courseCode, name, contextIds}`), `PATCH /projects/{id}` (`{name?, contextIds?}`), `DELETE /projects/{id}` | Projecten met hun klassen (`contextIds`) en teamaantallen (`teamCounts` per klas); klassen moeten bij hetzelfde jaar en vak horen |
+| `POST /contexts/{id}/import-json?projectId=&dryRun=0\|1` | POC-export (`teams` + `aliases`, v1 of v2) idempotent importeren; `dryRun=1` rolt terug |
+| `GET /contexts/{id}/dashboard?projectId=&force=0\|1&period=all\|sprint\|7days\|today&sync=0\|1` | Alle teams, studenten en KPI's van een klas binnen een project (`projectId` verplicht; teams met `contextIds`). Standaard `sync=0`: alleen uit de database (geen GitHub-calls); elk team heeft `needsSync`, `coaching` en per lid `coaching`. `force=1` synct synchroon |
+| `POST /teams` (`{projectId, contextIds, teamName, repoFullName, expectedMembers?}`), `PATCH /teams/{id}` (ook `contextIds`), `DELETE /teams/{id}`, `POST /teams/{id}/refresh?period=&force=0\|1&contextId=` | Teams en verwachte leden; `contextId` bepaalt van welke klas TTL en drempel gelden |
 | `GET /students?q=`, `POST /students/identity`, `DELETE /students/{id}` | Studentnamen en gekoppelde GitHub-accounts (`handles` = volledige set) |
 | `GET\|POST /contexts/{id}/coaching-logs`, `PATCH\|DELETE /coaching-logs/{id}` | Lesronde-logboek: `teamId?`, `studentId?` of `githubIdentifier`+`fullName` (maakt/koppelt student), `noteText?`, `followUpDate?`, `resolveDue?`; antwoorden bevatten `summaries` (`visitedToday`, `openFollowUps`, `dueFollowUps`) |
 | `GET /excluded-accounts`, `PUT /excluded-accounts` (`{identifiers}` = volledige set) | Uitgesloten GitHub-accounts (docenten); `.env`-accounts komen terug met `source: env` en zijn niet te wijzigen |
-| `GET /github/rate-limit`, `GET /github/collaborator-repos?contextId=` | GitHub-status en repo-ontdekking |
+| `GET /github/rate-limit`, `GET /github/collaborator-repos?projectId=` | GitHub-status en repo-ontdekking |
 
 GitHub-token: `GITHUB_TOKEN` uit `.env`; is die leeg dan wordt de request-header `X-GitHub-Token`
 gebruikt. De GraphQL-sync **vereist een token**; zonder token tonen teams "GraphQL vereist een GitHub-token".
@@ -130,6 +151,7 @@ gebruikt. De GraphQL-sync **vereist een token**; zonder token tonen teams "Graph
 Tests: `php tests/merge_test.php` (accounts, periode-filter, samenvoegen, statusregels),
 `php tests/import_test.php` (parsen van het JSON-importbestand) en `php tests/sync_test.php`
 (GraphQL-parsing incl. lege repository, periodegrenzen in Europe/Amsterdam) hebben geen DB nodig.
+`php tests/project_test.php` (alleen met een `_test`-database, zoals hieronder) test projecten, combiteams, loskoppelen en verwijderen.
 `php tests/coaching_log_test.php` rekent `visitedToday`/`dueFollowUps` puur door en draait daarnaast tegen een echte
 MariaDB, maar alleen als `DB_NAME` op `_test` eindigt (de tabellen worden gewist en uit `sql/schema.sql` opnieuw aangemaakt).
 Lokaal: `CREATE DATABASE glr_beroeps2_test` + `GRANT` via de root-user van de db-container, daarna

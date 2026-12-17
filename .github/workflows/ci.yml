@@ -43,6 +43,7 @@ jobs:
           php tests/import_test.php
           php tests/sync_test.php
           php tests/coaching_log_test.php
+          php tests/project_test.php
         env:
           DB_HOST: 127.0.0.1
           DB_PORT: '3306'
