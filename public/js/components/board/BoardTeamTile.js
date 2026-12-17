@@ -24,7 +24,7 @@ export default {
     return () => {
       const t = props.team;
       const s = teamStats(t);
-      const head = chip => html`<div class="b-tile-head"><div><h2>${t.teamName}</h2><p class="b-repo">${t.repo}</p></div>${chip}</div>`;
+      const head = chip => html`<div class="b-tile-head"><div><h2>${t.teamName}</h2><p class="b-repo b-opt-repo">${t.repo}</p></div>${chip}</div>`;
       if (!s) {
         return html`<article class="b-tile">${head(null)}<p class="b-muted">Gegevens volgen bij de volgende sync.</p></article>`;
       }
@@ -32,14 +32,14 @@ export default {
       const { issues, prs } = s;
       return html`
         <article class="b-tile">
-          ${head(html`<span class=${`b-chip ${act.cls}`}><${Icon} name="pulse" />${act.text}</span>`)}
+          ${head(html`<span class=${`b-chip b-opt-chip ${act.cls}`}><${Icon} name="pulse" />${act.text}</span>`)}
 
           <section class="b-block" aria-label="Issue-voortgang">
             ${issues.total
               ? html`<p class="b-line"><b>${issues.closed} / ${issues.total}</b> issues afgerond <span class="b-pct">(${issues.pct}%)</span></p>`
               : html`<p class="b-line b-muted">Nog geen issues aangemaakt</p>`}
             <${ProgressBar} value=${issues.closed} max=${issues.total} done=${issues.total > 0 && issues.closed === issues.total} label="Afgeronde issues" />
-            <p class="b-counts"><span><b>${issues.open}</b> open</span><span><b>${issues.closed}</b> afgerond</span></p>
+            <p class="b-counts b-opt-counts"><span><b>${issues.open}</b> open</span><span><b>${issues.closed}</b> afgerond</span></p>
           </section>
 
           <section class="b-block" aria-label="GitHub Flow">
@@ -47,15 +47,15 @@ export default {
               ? html`<p class="b-line"><b>${prs.merged}</b> gemerged van <b>${prs.created}</b> PR's</p>`
               : html`<p class="b-line b-muted">Nog geen PR's in deze periode</p>`}
             <${ProgressBar} value=${prs.merged} max=${prs.created} done=${prs.created > 0 && prs.merged === prs.created} label="Gemergde pull requests" />
-            <p class="b-counts"><span><b>${s.branches}</b> branches</span><span><b>${s.commits}</b> commits</span></p>
+            <p class="b-counts b-opt-counts"><span><b>${s.branches}</b> branches</span><span><b>${s.commits}</b> commits</span></p>
           </section>
 
           ${s.lastCommit ? html`
-            <p class="b-last"><${Icon} name="commit" /><span class="b-last-title">${s.lastCommit.title}</span>
+            <p class="b-last b-opt-last"><${Icon} name="commit" /><span class="b-last-title">${s.lastCommit.title}</span>
               <span class="b-last-meta">${board.showMembers ? ` · ${s.lastCommit.author}` : ''} · ${formatRelative(s.lastCommit.date, props.now)}</span></p>` : null}
 
           ${board.showMembers && s.members.length ? html`
-            <ul class="b-members" aria-label="Teamleden">
+            <ul class="b-members b-opt-members" aria-label="Teamleden">
               ${s.members.map(m => html`<li key=${m.key} class=${`b-member ${m.active ? 'is-active' : ''}`}>
                 <span class="b-avatar" title=${m.active ? 'Actief in flow' : null}>
                   <img src=${m.avatar || FALLBACK_AVATAR} alt="" width="40" height="40" loading="lazy" />

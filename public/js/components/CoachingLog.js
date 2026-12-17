@@ -70,7 +70,7 @@ export default {
                 <div class="log-actions">
                   ${l.followUpDate ? html`<label class="switch-inline"><input type="checkbox" checked=${l.isResolved}
                     onChange=${e => toggle(l, e.target.checked)} /> Afgerond</label>` : null}
-                  <button type="button" class="edit-alias-btn" title="Logregel verwijderen" aria-label="Logregel verwijderen"
+                  <button type="button" class="icon-btn" title="Logregel verwijderen" aria-label="Logregel verwijderen"
                     onClick=${() => { removing.value = l; }}><${Icon} name="trash" /></button>
                 </div>
               </li>`;
